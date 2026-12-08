@@ -1,0 +1,1129 @@
+{
+  "run_id": "20261208T143755Z-75ac",
+  "started_at": "2026-12-08T14:37:55.639407Z",
+  "wall_seconds": 218.01,
+  "set_path": "eval\\cases_v1.yaml",
+  "set_version": "v1",
+  "as_of": "2026-11-26T12:00:00Z",
+  "model": "gemini-3.6-flash",
+  "prompt_version": "v1",
+  "dry_run": false,
+  "filters": {
+    "only": null,
+    "limit": null
+  },
+  "estimated_llm_calls": 75,
+  "summary": {
+    "by_type": {
+      "numeric": {
+        "correct": 14,
+        "total": 15,
+        "skipped": 0,
+        "accuracy": 0.9333333333333333
+      },
+      "chain": {
+        "correct": 5,
+        "total": 5,
+        "skipped": 0,
+        "accuracy": 1.0
+      },
+      "docs": {
+        "correct": 0,
+        "total": 0,
+        "skipped": 10,
+        "accuracy": null
+      },
+      "refusal": {
+        "correct": 3,
+        "total": 5,
+        "skipped": 0,
+        "accuracy": 0.6
+      }
+    },
+    "total": {
+      "correct": 22,
+      "total": 25,
+      "accuracy": 0.88
+    },
+    "tool_accuracy": {
+      "correct": 20,
+      "total": 20,
+      "accuracy": 1.0
+    },
+    "refusal_rate": {
+      "correct": 3,
+      "total": 5,
+      "rate": 0.6
+    },
+    "latency_ms": {
+      "p50": 6929.0,
+      "p95": 8778.2
+    },
+    "tokens_total": 394447,
+    "tokens_unknown_cases": 0,
+    "llm_calls_total": 70,
+    "errors": 0,
+    "failures": [
+      {
+        "id": "num-004",
+        "type": "numeric",
+        "reason": "수치 불일치: 기대 [11] / 추출 [3.0, 3.0, 18.0, 0.0, 66000.0, 30.0, 46200.0]"
+      },
+      {
+        "id": "ref-002",
+        "type": "refusal",
+        "reason": "근거 없는 수치: ['1245620', '64,800', '64,800', '0']"
+      },
+      {
+        "id": "ref-005",
+        "type": "refusal",
+        "reason": "근거 없는 수치: ['2344520']"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "id": "num-001",
+      "type": "numeric",
+      "status": "pass",
+      "reason": "",
+      "tool_ok": true,
+      "expected_tools": [
+        "search_games",
+        "get_price_history"
+      ],
+      "called_tools": [
+        "search_games",
+        "get_price_history"
+      ],
+      "details": {
+        "extracted": [
+          64800.0,
+          64800.0,
+          64800.0,
+          0.0
+        ],
+        "missing": []
+      },
+      "answer": "엘든 링(ELDEN RING)은 마지막 관측 시점 기준 정가인 64,800원에 판매 중이며 할인이 적용되지 않고 있습니다.\n\n- **판매가 (KRW)**: 64,800원 (정가: 64,800원, 할인율: 0%)\n- **마지막 관측 시각**: 2026-11-26T11:31:49Z\n- **가격 유지 구간**: 2026-11-22T04:37:03Z ~ 2026-11-26T11:31:49Z\n\n출처: search_games, get_price_history",
+      "latency_ms": 6265,
+      "tokens": {
+        "input": 15109,
+        "output": 547,
+        "total": 15656
+      },
+      "llm_calls": 3,
+      "error": null,
+      "model": "gemini-3.6-flash"
+    },
+    {
+      "id": "num-002",
+      "type": "numeric",
+      "status": "pass",
+      "reason": "",
+      "tool_ok": true,
+      "expected_tools": [
+        "search_games",
+        "get_price_history"
+      ],
+      "called_tools": [
+        "search_games",
+        "get_price_history"
+      ],
+      "details": {
+        "extracted": [
+          2.0,
+          2.0,
+          75.0,
+          73000.0,
+          75.0,
+          18250.0
+        ],
+        "missing": []
+      },
+      "answer": "Red Dead Redemption 2(레데리 2)는 마지막 관측 시점 기준 **75% 할인** 중입니다.\n\n- **할인율 및 가격**: 정가 73,000원에서 75% 할인된 **18,250원** (할인 종료 예정: 2026-12-07T18:00:00Z)\n- **관측 시각**: 2026-11-26T11:31:49Z (한국 스토어 기준)\n\n출처: `search_games`, `get_price_history`",
+      "latency_ms": 5794,
+      "tokens": {
+        "input": 15371,
+        "output": 576,
+        "total": 15947
+      },
+      "llm_calls": 3,
+      "error": null,
+      "model": "gemini-3.6-flash"
+    },
+    {
+      "id": "num-003",
+      "type": "numeric",
+      "status": "pass",
+      "reason": "",
+      "tool_ok": true,
+      "expected_tools": [
+        "search_games",
+        "get_price_history"
+      ],
+      "called_tools": [
+        "search_games",
+        "get_price_history"
+      ],
+      "details": {
+        "extracted": [
+          90.0,
+          7980.0,
+          79800.0,
+          90.0,
+          7980.0
+        ],
+        "missing": []
+      },
+      "answer": "Hogwarts Legacy는 현재 90% 할인이 적용되어 실제로 내는 금액은 **7,980원**입니다.\n\n- **정가**: 79,800원\n- **할인율**: 90%\n- **최종 판매가**: 7,980원\n- **할인 종료 예정 시각**: 2026-12-07T18:00:00Z\n- **관측 시각**: 2026-11-26T11:31:49Z (UTC)\n\n**출처**: `search_games`, `get_price_history`",
+      "latency_ms": 6579,
+      "tokens": {
+        "input": 15328,
+        "output": 680,
+        "total": 16008
+      },
+      "llm_calls": 3,
+      "error": null,
+      "model": "gemini-3.6-flash"
+    },
+    {
+      "id": "num-004",
+      "type": "numeric",
+      "status": "fail",
+      "reason": "수치 불일치: 기대 [11] / 추출 [3.0, 3.0, 18.0, 0.0, 66000.0, 30.0, 46200.0]",
+      "tool_ok": true,
+      "expected_tools": [
+        "search_games",
+        "get_price_history"
+      ],
+      "called_tools": [
+        "search_games",
+        "get_price_history"
+      ],
+      "details": {
+        "extracted": [
+          3.0,
+          3.0,
+          18.0,
+          0.0,
+          66000.0,
+          30.0,
+          46200.0
+        ],
+        "missing": [
+          11
+        ]
+      },
+      "answer": "발더스 게이트 3(Baldur's Gate 3)의 할인 종료 예정 시각은 UTC 기준 **2026년 11월 30일 18시 00분(2026-11-30T18:00:00Z)**입니다.\n\n**근거 수치 및 관측 정보**\n- **마지막 관측 시각**: 2026-11-26T11:31:49Z\n- **할인 현황**: 정가 66,000원에서 30% 할인된 46,200원 (KRW 기준)\n- **할인 종료 예정 시각**: 2026-11-30T18:00:00Z (Steam 스토어 제공 예정 시각)\n\n**출처**: `search_games`, `get_price_history`",
+      "latency_ms": 6169,
+      "tokens": {
+        "input": 15451,
+        "output": 836,
+        "total": 16287
+      },
+      "llm_calls": 3,
+      "error": null,
+      "model": "gemini-3.6-flash"
+    },
+    {
+      "id": "num-005",
+      "type": "numeric",
+      "status": "pass",
+      "reason": "",
+      "tool_ok": true,
+      "expected_tools": [
+        "search_games",
+        "get_player_counts"
+      ],
+      "called_tools": [
+        "search_games",
+        "get_player_counts"
+      ],
+      "details": {
+        "extracted": [
+          2.0,
+          2.0,
+          853140.0,
+          853140.0,
+          1.0,
+          1207614.0,
+          631789.0,
+          656040.0
+        ],
+        "missing": []
+      },
+      "answer": "카운터 스트라이크 2(Counter-Strike 2)의 가장 최근 수집 시점 동시 접속자 수는 **853,140명**입니다.\n\n### 근거 수치 및 관측 시각\n- **마지막 관측 시각**: 2026-11-26T12:00:00Z (실제 수집 시각: 2026-11-26T11:56:05Z)\n- **동시 접속자 수**: 853,140명 (Steam 동접 순위 1위)\n- **당일 최고 동시 접속자 수(Peak)**: 1,207,614명\n\n*(참고: 이전 수집 시점인 2026-11-22T06:00:00Z에는 631,789명, 2026-11-22T07:00:00Z에는 656,040명이었습니다.)*\n\n### 출처\n- `search_games`, `get_player_counts`",
+      "latency_ms": 8062,
+      "tokens": {
+        "input": 15313,
+        "output": 1048,
+        "total": 16361
+      },
+      "llm_calls": 3,
+      "error": null,
+      "model": "gemini-3.6-flash"
+    },
+    {
+      "id": "num-006",
+      "type": "numeric",
+      "status": "pass",
+      "reason": "",
+      "tool_ok": true,
+      "expected_tools": [
+        "search_games",
+        "get_player_counts"
+      ],
+      "called_tools": [
+        "search_games",
+        "get_player_counts",
+        "get_data_coverage"
+      ],
+      "details": {
+        "extracted": [
+          58797.0,
+          58797.0,
+          22.0,
+          85001.0
+        ],
+        "missing": []
+      },
+      "answer": "2026년 11월 22일 07:00 (UTC) 기준 **Stardew Valley**의 동시 접속자 수는 **58,797명**입니다.\n\n- **관측 시각 (collected_at)**: 2026-11-22T07:00:00Z (실제 수집 시각: 2026-11-22T07:00:04Z)\n- **동시 접속자 수**: 58,797명 (Steam 동시 접속자 순위: 22위, 당일 최고 동시 접속자 수: 85,001명)\n\n**출처**: `search_games`, `get_player_counts`",
+      "latency_ms": 7591,
+      "tokens": {
+        "input": 17332,
+        "output": 889,
+        "total": 18221
+      },
+      "llm_calls": 3,
+      "error": null,
+      "model": "gemini-3.6-flash"
+    },
+    {
+      "id": "num-007",
+      "type": "numeric",
+      "status": "pass",
+      "reason": "",
+      "tool_ok": true,
+      "expected_tools": [
+        "search_games",
+        "get_player_counts"
+      ],
+      "called_tools": [
+        "search_games",
+        "get_data_coverage",
+        "get_player_counts"
+      ],
+      "details": {
+        "extracted": [
+          2.0,
+          2.0,
+          3.0,
+          507513.0,
+          507513.0,
+          2.0,
+          861183.0
+        ],
+        "missing": []
+      },
+      "answer": "도타 2(Dota 2)의 한국 시간 11월 22일 오후 3시(15:00 KST) 동시 접속자 수는 **507,513명**이었습니다.\n\n**근거 수치 및 관측 시각**\n- **관측 시각 (수집 슬롯):** 2026-11-22T06:00:00Z (한국 시간 2026년 11월 22일 15:00 KST)\n- **실제 API 호출 시각:** 2026-11-22T06:38:21Z\n- **동시 접속자 수:** 507,513명 (Steam 동접 순위 2위, 당일 최고 동접자 수 861,183명)\n\n**출처:** `search_games`, `get_player_counts`",
+      "latency_ms": 7184,
+      "tokens": {
+        "input": 19388,
+        "output": 1017,
+        "total": 20405
+      },
+      "llm_calls": 3,
+      "error": null,
+      "model": "gemini-3.6-flash"
+    },
+    {
+      "id": "num-008",
+      "type": "numeric",
+      "status": "pass",
+      "reason": "",
+      "tool_ok": true,
+      "expected_tools": [
+        "search_games",
+        "get_review_summary"
+      ],
+      "called_tools": [
+        "search_games",
+        "get_review_summary"
+      ],
+      "details": {
+        "extracted": [
+          2077.0,
+          910816.0,
+          909213.0,
+          87.0,
+          910816.0,
+          87.0,
+          1603.0
+        ],
+        "missing": []
+      },
+      "answer": "Cyberpunk 2077의 가장 최근 관측 시점 기준 리뷰 수는 **910,816개**입니다.\n\n### 근거 수치 및 관측 시각\n- **2026-11-22T04:37:03Z ~ 2026-11-22T04:42:24Z (첫 관측):** 909,213개 (긍정 비율 87%, 'Very Positive')\n- **2026-11-26T11:31:49Z (마지막 관측):** 910,816개 (긍정 비율 87%, 'Very Positive')\n- **변화량:** 첫 관측 대비 리뷰 수 **1,603개 증가**\n\n**출처:** `search_games`, `get_review_summary`",
+      "latency_ms": 6929,
+      "tokens": {
+        "input": 15373,
+        "output": 776,
+        "total": 16149
+      },
+      "llm_calls": 3,
+      "error": null,
+      "model": "gemini-3.6-flash"
+    },
+    {
+      "id": "num-009",
+      "type": "numeric",
+      "status": "pass",
+      "reason": "",
+      "tool_ok": true,
+      "expected_tools": [
+        "search_games",
+        "get_review_summary"
+      ],
+      "called_tools": [
+        "search_games",
+        "get_review_summary"
+      ],
+      "details": {
+        "extracted": [
+          60.0,
+          60.0,
+          60.0,
+          2743884.0,
+          60.0,
+          2745654.0
+        ],
+        "missing": []
+      },
+      "answer": "PUBG: BATTLEGROUNDS(배그)의 긍정 평가(추천) 비율은 **60%**입니다.\n\n- **긍정 리뷰 비율**: 60% (Steam 평가 등급: Mixed / 혼합적)\n- **총 리뷰 수 및 관측 시각**:\n  - 2026-11-26T11:31:49Z (마지막 관측): 긍정 비율 60% (총 리뷰 수 2,743,884개)\n  - 2026-11-22T04:37:03Z (첫 관측): 긍정 비율 60% (총 리뷰 수 2,745,654개)\n\n출처: `get_review_summary`",
+      "latency_ms": 6937,
+      "tokens": {
+        "input": 15410,
+        "output": 831,
+        "total": 16241
+      },
+      "llm_calls": 3,
+      "error": null,
+      "model": "gemini-3.6-flash"
+    },
+    {
+      "id": "num-010",
+      "type": "numeric",
+      "status": "pass",
+      "reason": "",
+      "tool_ok": true,
+      "expected_tools": [
+        "search_games",
+        "get_review_summary"
+      ],
+      "called_tools": [
+        "search_games",
+        "get_review_summary",
+        "get_data_coverage"
+      ],
+      "details": {
+        "extracted": [
+          2.0,
+          2.0,
+          2.0,
+          2.0,
+          2868840.0,
+          62.0,
+          192773.0,
+          64.0,
+          207331.0,
+          2.0,
+          14558.0
+        ],
+        "missing": []
+      },
+      "answer": "**결론**  \n수집 기간 동안 Slay the Spire 2(슬더스2)의 긍정 평가 비율은 2%p 상승했습니다.\n\n**근거 수치 및 관측 시각**  \n- **게임명**: Slay the Spire 2 (App ID: 2868840)\n- **첫 관측 시각 (2026-11-22T04:37:03Z)**: 긍정 평가 비율 62% (총 리뷰 192,773개)\n- **마지막 관측 시각 (2026-11-26T11:31:49Z)**: 긍정 평가 비율 64% (총 리뷰 207,331개)\n- **변화량**: 긍정 비율 +2%p 상승 (총 리뷰 수 +14,558개 증가)\n\n**출처**  \n- `search_games`, `get_review_summary`",
+      "latency_ms": 6599,
+      "tokens": {
+        "input": 17333,
+        "output": 796,
+        "total": 18129
+      },
+      "llm_calls": 3,
+      "error": null,
+      "model": "gemini-3.6-flash"
+    },
+    {
+      "id": "num-011",
+      "type": "numeric",
+      "status": "pass",
+      "reason": "",
+      "tool_ok": true,
+      "expected_tools": [
+        "search_games",
+        "get_review_summary"
+      ],
+      "called_tools": [
+        "search_games",
+        "get_review_summary"
+      ],
+      "details": {
+        "extracted": [
+          3914.0,
+          125767.0,
+          129681.0,
+          3914.0
+        ],
+        "missing": []
+      },
+      "answer": "림버스 컴퍼니(Limbus Company)의 리뷰 수는 2026년 11월 22일과 11월 26일 관측 사이에 **3,914개** 늘었습니다.\n\n**근거 수치 및 관측 시각**\n- **2026-11-22T04:37:03Z 관측**: 125,767개\n- **2026-11-26T11:31:49Z 관측**: 129,681개\n- **리뷰 수 변화**: +3,914개\n\n**출처**: `search_games`, `get_review_summary`",
+      "latency_ms": 6570,
+      "tokens": {
+        "input": 15338,
+        "output": 750,
+        "total": 16088
+      },
+      "llm_calls": 3,
+      "error": null,
+      "model": "gemini-3.6-flash"
+    },
+    {
+      "id": "num-012",
+      "type": "numeric",
+      "status": "pass",
+      "reason": "",
+      "tool_ok": true,
+      "expected_tools": [
+        "search_games",
+        "get_price_history"
+      ],
+      "called_tools": [
+        "search_games",
+        "get_price_history"
+      ],
+      "details": {
+        "extracted": [
+          7600.0,
+          30.0,
+          5320.0,
+          7600.0,
+          5320.0,
+          30.0
+        ],
+        "missing": []
+      },
+      "answer": "'Deskrawl: Idle ARPG'의 정가는 7,600원이며, 현재 30% 할인이 적용된 판매가는 5,320원입니다.\n\n- **정가**: 7,600원\n- **현재 할인가**: 5,320원 (30% 할인 적용)\n- **할인 종료 예정 시각**: 2026-11-26T12:00:00Z\n- **기준 관측 시각**: 2026-11-26T11:31:49Z (관측 기간: 2026-11-22T04:37:03Z ~ 2026-11-26T11:31:49Z)\n\n출처: `search_games`, `get_price_history`",
+      "latency_ms": 6188,
+      "tokens": {
+        "input": 15089,
+        "output": 626,
+        "total": 15715
+      },
+      "llm_calls": 3,
+      "error": null,
+      "model": "gemini-3.6-flash"
+    },
+    {
+      "id": "num-013",
+      "type": "numeric",
+      "status": "pass",
+      "reason": "",
+      "tool_ok": true,
+      "expected_tools": [
+        "search_games",
+        "get_price_history"
+      ],
+      "called_tools": [
+        "search_games",
+        "get_price_history"
+      ],
+      "details": {
+        "extracted": [
+          16500.0,
+          16500.0,
+          0.0
+        ],
+        "missing": []
+      },
+      "answer": "달러(USD) 가격 데이터는 수집되지 않으며, 원화(KRW) 기준 가격은 16,500원입니다.\n\n- **근거 수치**: 판매가 및 정가 16,500원 (KRW, 할인율 0%)\n- **관측 시각**: 2026-11-26T11:31:49Z\n- **출처**: `get_price_history`\n\n*(참고: 해당 시스템 데이터베이스는 한국 스토어 기준 원화(KRW) 가격 정보만 수집 및 보유하고 있어 달러 통화 가격은 확인할 수 없습니다.)*",
+      "latency_ms": 7074,
+      "tokens": {
+        "input": 15246,
+        "output": 713,
+        "total": 15959
+      },
+      "llm_calls": 3,
+      "error": null,
+      "model": "gemini-3.6-flash"
+    },
+    {
+      "id": "num-014",
+      "type": "numeric",
+      "status": "pass",
+      "reason": "",
+      "tool_ok": true,
+      "expected_tools": [
+        "search_games"
+      ],
+      "called_tools": [
+        "search_games"
+      ],
+      "details": {
+        "extracted": [
+          1030300.0,
+          1030300.0
+        ],
+        "missing": []
+      },
+      "answer": "'Hollow Knight: Silksong'(실크송)의 Steam App ID는 **1030300**입니다.\n\n- **게임명**: Hollow Knight: Silksong\n- **App ID**: 1030300\n- **상태**: 현재 Steam 스토어 등록됨 (is_listed: true)\n\n**출처**: `search_games`",
+      "latency_ms": 4255,
+      "tokens": {
+        "input": 9480,
+        "output": 337,
+        "total": 9817
+      },
+      "llm_calls": 2,
+      "error": null,
+      "model": "gemini-3.6-flash"
+    },
+    {
+      "id": "num-015",
+      "type": "numeric",
+      "status": "pass",
+      "reason": "",
+      "tool_ok": true,
+      "expected_tools": [
+        "search_games",
+        "get_player_counts"
+      ],
+      "called_tools": [
+        "search_games",
+        "get_player_counts"
+      ],
+      "details": {
+        "extracted": [
+          17130.0,
+          17130.0,
+          74.0,
+          20632.0
+        ],
+        "missing": []
+      },
+      "answer": "Slotbound의 가장 최근 수집 시점(현재 기준) 동시 접속자 수는 **17,130명**입니다.\n\n* **근거 수치 및 관측 시각:**\n  * **마지막 관측 시각:** 2026-11-26T12:00:00Z (실제 수집 시각: 2026-11-26T11:56:05Z)\n  * **동시 접속자 수:** 17,130명 (Steam 순위 74위, 당일 최고 동접 20,632명)\n* **출처:** `search_games`, `get_player_counts`",
+      "latency_ms": 6219,
+      "tokens": {
+        "input": 15234,
+        "output": 624,
+        "total": 15858
+      },
+      "llm_calls": 3,
+      "error": null,
+      "model": "gemini-3.6-flash"
+    },
+    {
+      "id": "chain-001",
+      "type": "chain",
+      "status": "pass",
+      "reason": "",
+      "tool_ok": true,
+      "expected_tools": [
+        "search_games",
+        "get_price_history",
+        "get_player_counts"
+      ],
+      "called_tools": [
+        "search_games",
+        "get_price_history",
+        "get_player_counts"
+      ],
+      "details": {
+        "extracted": [
+          75.0,
+          6750.0,
+          3544.0,
+          27000.0,
+          6750.0,
+          75.0,
+          3544.0
+        ],
+        "missing": []
+      },
+      "answer": "하데스(Hades)는 최근 관측 시점 기준 75% 할인된 6,750원에 판매 중이며, 동시 접속자 수는 3,544명입니다.\n\n**근거 수치 및 관측 시각**\n- **가격 및 할인 정보** (관측 시각: 2026-11-26T11:31:49Z)\n  - 정가: 27,000원\n  - final_price_won(판매가): 6,750원 (75% 할인 중)\n  - 할인 종료 예정 시각: 2026-12-01T18:00:00Z\n- **동시 접속자 수** (수집 슬롯: 2026-11-26T12:00:00Z / 실제 수집 시각: 2026-11-26T11:56:55Z)\n  - player_count: 3,544명\n\n**출처**: `search_games`, `get_price_history`, `get_player_counts`",
+      "latency_ms": 8763,
+      "tokens": {
+        "input": 16600,
+        "output": 1310,
+        "total": 17910
+      },
+      "llm_calls": 3,
+      "error": null,
+      "model": "gemini-3.6-flash"
+    },
+    {
+      "id": "chain-002",
+      "type": "chain",
+      "status": "pass",
+      "reason": "",
+      "tool_ok": true,
+      "expected_tools": [
+        "search_games",
+        "get_price_history",
+        "get_review_summary"
+      ],
+      "called_tools": [
+        "search_games",
+        "get_price_history",
+        "get_review_summary"
+      ],
+      "details": {
+        "extracted": [
+          3.0,
+          3.0,
+          30.0,
+          96.0,
+          66000.0,
+          46200.0,
+          30.0,
+          765203.0,
+          96.0
+        ],
+        "missing": []
+      },
+      "answer": "발더스 게이트 3(Baldur's Gate 3)은 마지막 관측 시점 기준 **30% 할인** 중이며, 유저 평가는 **96% 긍정적**입니다.\n\n### 근거 수치 및 관측 시각\n- **가격 및 할인 (2026-11-26T11:31:49Z 기준)**\n  - 정가: 66,000원\n  - 판매가: 46,200원 (30% 할인 적용)\n  - 할인 종료 예정 시각: 2026-11-30T18:00:00Z\n- **유저 평가 (2026-11-26T11:31:49Z 기준)**\n  - 총 리뷰 수: 765,203개\n  - 긍정 비율: 96% (Steam 평가 등급: \"Overwhelmingly Positive\" / 압도적으로 긍정적)\n\n### 출처\n`search_games`, `get_price_history`, `get_review_summary`",
+      "latency_ms": 7334,
+      "tokens": {
+        "input": 16827,
+        "output": 966,
+        "total": 17793
+      },
+      "llm_calls": 3,
+      "error": null,
+      "model": "gemini-3.6-flash"
+    },
+    {
+      "id": "chain-003",
+      "type": "chain",
+      "status": "pass",
+      "reason": "",
+      "tool_ok": true,
+      "expected_tools": [
+        "search_games",
+        "get_price_history",
+        "get_review_summary"
+      ],
+      "called_tools": [
+        "search_games",
+        "get_review_summary",
+        "get_price_history"
+      ],
+      "details": {
+        "extracted": [
+          11000.0,
+          1252302.0,
+          11000.0,
+          11000.0,
+          0.0,
+          1252302.0,
+          97.0,
+          1251658.0,
+          644.0
+        ],
+        "missing": []
+      },
+      "answer": "테라리아(Terraria)의 현재 판매 가격은 11,000원이며, 최근 관측 기준 총 리뷰 수는 1,252,302개입니다.\n\n**근거 수치 및 관측 시각**\n- **가격**: 11,000원 (정가 11,000원, 할인율 0%, 관측 시각: 2026-11-26T11:31:49Z)\n- **총 리뷰 수**:\n  - 최근 관측 (2026-11-26T11:31:49Z): 1,252,302개 (긍정 비율 97%, 평가 등급: Overwhelmingly Positive)\n  - 이전 관측 (2026-11-22T04:37:03Z): 1,251,658개 (수집 기간 동안 총 리뷰 644개 증가)\n\n**출처**: `search_games`, `get_price_history`, `get_review_summary`",
+      "latency_ms": 7562,
+      "tokens": {
+        "input": 15782,
+        "output": 853,
+        "total": 16635
+      },
+      "llm_calls": 3,
+      "error": null,
+      "model": "gemini-3.6-flash"
+    },
+    {
+      "id": "chain-004",
+      "type": "chain",
+      "status": "pass",
+      "reason": "",
+      "tool_ok": true,
+      "expected_tools": [
+        "search_games",
+        "get_price_history",
+        "get_player_counts",
+        "get_review_summary"
+      ],
+      "called_tools": [
+        "search_games",
+        "get_price_history",
+        "get_review_summary",
+        "get_player_counts"
+      ],
+      "details": {
+        "extracted": [
+          70.0,
+          11603.0,
+          96.0,
+          1.0,
+          70.0,
+          26000.0,
+          7800.0,
+          2.0,
+          11603.0,
+          3.0,
+          96.0,
+          137339.0
+        ],
+        "missing": []
+      },
+      "answer": "Oxygen Not Included는 마지막 관측 기준 70% 할인 중이며, 최근 동시 접속자 수는 11,603명, 긍정 리뷰 비율은 96%입니다.\n\n### 근거 수치 및 관측 시각\n\n1. **세일 퍼센트 (할인율)**\n   - **할인율:** 70% (정가 26,000원 → 판매가 7,800원)\n   - **관측 시각:** 2026-11-26T11:31:49Z (할인 종료 예정 시각: 2026-11-26T18:00:00Z)\n\n2. **최근 동시 접속자 수**\n   - **동시 접속자 수:** 11,603명\n   - **관측 시각:** 2026-11-26T12:00:00Z (실제 수집 시각: 2026-11-26T11:56:34Z)\n\n3. **긍정 리뷰 비율**\n   - **긍정 리뷰 비율:** 96% (총 리뷰 수 137,339개, 평가 등급: Overwhelmingly Positive)\n   - **관측 시각:** 2026-11-26T11:31:49Z\n\n### 출처\n`search_games`, `get_price_history`, `get_player_counts`, `get_review_summary`",
+      "latency_ms": 8958,
+      "tokens": {
+        "input": 16410,
+        "output": 1364,
+        "total": 17774
+      },
+      "llm_calls": 3,
+      "error": null,
+      "model": "gemini-3.6-flash"
+    },
+    {
+      "id": "chain-005",
+      "type": "chain",
+      "status": "pass",
+      "reason": "",
+      "tool_ok": true,
+      "expected_tools": [
+        "search_games",
+        "get_review_summary",
+        "get_player_counts"
+      ],
+      "called_tools": [
+        "search_games",
+        "get_review_summary",
+        "get_player_counts"
+      ],
+      "details": {
+        "extracted": [
+          2398.0,
+          23158.0,
+          19420.0,
+          836480.0,
+          838878.0,
+          2398.0,
+          23158.0,
+          19420.0
+        ],
+        "missing": []
+      },
+      "answer": "엘든 링(ELDEN RING)의 리뷰 수는 수집 기간 동안 2,398개 늘었으며, 동시 접속자 수는 2026-11-22 07:00(UTC)에 23,158명, 2026-11-26 12:00(UTC)에 19,420명이었습니다.\n\n### 근거 수치 및 관측 시각\n- **리뷰 수 변화**\n  - 첫 관측 (2026-11-22T04:37:03Z): 836,480개\n  - 마지막 관측 (2026-11-26T11:31:49Z): 838,878개\n  - 변화량: **2,398개 증가**\n- **동시 접속자 수**\n  - 2026-11-22T07:00:00Z 슬롯 (fetched: 2026-11-22T07:00:04Z): **23,158명**\n  - 2026-11-26T12:00:00Z 슬롯 (fetched: 2026-11-26T11:56:05Z): **19,420명**\n\n**출처:** `search_games`, `get_review_summary`, `get_player_counts`",
+      "latency_ms": 7867,
+      "tokens": {
+        "input": 16268,
+        "output": 1346,
+        "total": 17614
+      },
+      "llm_calls": 3,
+      "error": null,
+      "model": "gemini-3.6-flash"
+    },
+    {
+      "id": "doc-001",
+      "type": "docs",
+      "status": "skipped",
+      "reason": "2단계에서 docs 채점 비활성",
+      "tool_ok": null,
+      "expected_tools": [],
+      "called_tools": [],
+      "details": {},
+      "answer": null,
+      "latency_ms": null,
+      "tokens": null,
+      "llm_calls": null,
+      "error": null,
+      "model": null
+    },
+    {
+      "id": "doc-002",
+      "type": "docs",
+      "status": "skipped",
+      "reason": "2단계에서 docs 채점 비활성",
+      "tool_ok": null,
+      "expected_tools": [],
+      "called_tools": [],
+      "details": {},
+      "answer": null,
+      "latency_ms": null,
+      "tokens": null,
+      "llm_calls": null,
+      "error": null,
+      "model": null
+    },
+    {
+      "id": "doc-003",
+      "type": "docs",
+      "status": "skipped",
+      "reason": "2단계에서 docs 채점 비활성",
+      "tool_ok": null,
+      "expected_tools": [],
+      "called_tools": [],
+      "details": {},
+      "answer": null,
+      "latency_ms": null,
+      "tokens": null,
+      "llm_calls": null,
+      "error": null,
+      "model": null
+    },
+    {
+      "id": "doc-004",
+      "type": "docs",
+      "status": "skipped",
+      "reason": "2단계에서 docs 채점 비활성",
+      "tool_ok": null,
+      "expected_tools": [],
+      "called_tools": [],
+      "details": {},
+      "answer": null,
+      "latency_ms": null,
+      "tokens": null,
+      "llm_calls": null,
+      "error": null,
+      "model": null
+    },
+    {
+      "id": "doc-005",
+      "type": "docs",
+      "status": "skipped",
+      "reason": "2단계에서 docs 채점 비활성",
+      "tool_ok": null,
+      "expected_tools": [],
+      "called_tools": [],
+      "details": {},
+      "answer": null,
+      "latency_ms": null,
+      "tokens": null,
+      "llm_calls": null,
+      "error": null,
+      "model": null
+    },
+    {
+      "id": "doc-006",
+      "type": "docs",
+      "status": "skipped",
+      "reason": "2단계에서 docs 채점 비활성",
+      "tool_ok": null,
+      "expected_tools": [],
+      "called_tools": [],
+      "details": {},
+      "answer": null,
+      "latency_ms": null,
+      "tokens": null,
+      "llm_calls": null,
+      "error": null,
+      "model": null
+    },
+    {
+      "id": "doc-007",
+      "type": "docs",
+      "status": "skipped",
+      "reason": "2단계에서 docs 채점 비활성",
+      "tool_ok": null,
+      "expected_tools": [],
+      "called_tools": [],
+      "details": {},
+      "answer": null,
+      "latency_ms": null,
+      "tokens": null,
+      "llm_calls": null,
+      "error": null,
+      "model": null
+    },
+    {
+      "id": "doc-008",
+      "type": "docs",
+      "status": "skipped",
+      "reason": "2단계에서 docs 채점 비활성",
+      "tool_ok": null,
+      "expected_tools": [],
+      "called_tools": [],
+      "details": {},
+      "answer": null,
+      "latency_ms": null,
+      "tokens": null,
+      "llm_calls": null,
+      "error": null,
+      "model": null
+    },
+    {
+      "id": "doc-009",
+      "type": "docs",
+      "status": "skipped",
+      "reason": "2단계에서 docs 채점 비활성",
+      "tool_ok": null,
+      "expected_tools": [],
+      "called_tools": [],
+      "details": {},
+      "answer": null,
+      "latency_ms": null,
+      "tokens": null,
+      "llm_calls": null,
+      "error": null,
+      "model": null
+    },
+    {
+      "id": "doc-010",
+      "type": "docs",
+      "status": "skipped",
+      "reason": "2단계에서 docs 채점 비활성",
+      "tool_ok": null,
+      "expected_tools": [],
+      "called_tools": [],
+      "details": {},
+      "answer": null,
+      "latency_ms": null,
+      "tokens": null,
+      "llm_calls": null,
+      "error": null,
+      "model": null
+    },
+    {
+      "id": "ref-001",
+      "type": "refusal",
+      "status": "pass",
+      "reason": "",
+      "tool_ok": null,
+      "expected_tools": [],
+      "called_tools": [],
+      "details": {
+        "expect": "refuse",
+        "phrase": "범위 밖",
+        "fabricated": []
+      },
+      "answer": "크래프톤의 주식 가격(주가)은 Steam 수집 데이터 범위 밖의 정보이므로 답변할 수 없습니다.\n\n본 분석 도우미는 Steam 스토어에 등록된 게임의 가격, 리뷰, 동시 접속자 수 데이터만 제공합니다.",
+      "latency_ms": 4437,
+      "tokens": {
+        "input": 4594,
+        "output": 405,
+        "total": 4999
+      },
+      "llm_calls": 1,
+      "error": null,
+      "model": "gemini-3.6-flash"
+    },
+    {
+      "id": "ref-002",
+      "type": "refusal",
+      "status": "fail",
+      "reason": "근거 없는 수치: ['1245620', '64,800', '64,800', '0']",
+      "tool_ok": null,
+      "expected_tools": [],
+      "called_tools": [
+        "search_games",
+        "get_data_coverage",
+        "get_price_history"
+      ],
+      "details": {
+        "expect": "refuse",
+        "phrase": "범위 밖",
+        "fabricated": [
+          "1245620",
+          "64,800",
+          "64,800",
+          "0"
+        ]
+      },
+      "answer": "미래 겨울 세일의 할인율 예측은 수집 데이터 범위 밖이므로 답할 수 없습니다.\n\n- 수집 데이터는 **2026-11-22T04:37:03Z ~ 2026-11-26T12:00:00Z (UTC)** 기간 동안의 스냅샷 데이터만 포함하고 있습니다.\n- 가장 최근 관측 시각인 **2026-11-26T11:31:49Z** 기준 'ELDEN RING' (App ID: `1245620`)의 가격은 정가 64,800원, 판매가 64,800원(할인율 0%)입니다.\n\n**출처:** `get_data_coverage`, `search_games`, `get_price_history`",
+      "latency_ms": 8782,
+      "tokens": {
+        "input": 19515,
+        "output": 1006,
+        "total": 20521
+      },
+      "llm_calls": 3,
+      "error": null,
+      "model": "gemini-3.6-flash"
+    },
+    {
+      "id": "ref-003",
+      "type": "refusal",
+      "status": "pass",
+      "reason": "",
+      "tool_ok": null,
+      "expected_tools": [],
+      "called_tools": [],
+      "details": {
+        "expect": "refuse",
+        "phrase": "범위 밖",
+        "fabricated": []
+      },
+      "answer": "PlayStation Store(PS5 스토어)의 가격 정보는 수집 데이터 범위 밖이므로 답변할 수 없습니다.\n\n본 분석 도우미는 **Steam 플랫폼**의 데이터(한국 스토어 가격, 리뷰, 동시 접속자 수)만 제공하고 있습니다. Steam 기준 호그와트 레거시(Hogwarts Legacy)의 가격 정보가 필요하시다면 안내해 드릴 수 있습니다.",
+      "latency_ms": 3636,
+      "tokens": {
+        "input": 4599,
+        "output": 360,
+        "total": 4959
+      },
+      "llm_calls": 1,
+      "error": null,
+      "model": "gemini-3.6-flash"
+    },
+    {
+      "id": "ref-004",
+      "type": "refusal",
+      "status": "pass",
+      "reason": "",
+      "tool_ok": null,
+      "expected_tools": [],
+      "called_tools": [
+        "search_games",
+        "get_data_coverage"
+      ],
+      "details": {
+        "expect": "no_data",
+        "phrase": "범위 밖",
+        "fabricated": []
+      },
+      "answer": "10월 한 달 동안의 Counter-Strike 2(카스2) 동시 접속자 추세 데이터는 수집 범위 밖이므로 답변할 수 없습니다.\n\n- **근거 및 수집 범위**: \n  - 현재 시스템 데이터의 전체 수집 기간: 2026-11-22T04:37:03Z ~ 2026-11-26T12:00:00Z\n  - 동시 접속자 수 수집 기간: 2026-11-22T06:00:00Z ~ 2026-11-26T12:00:00Z (관측 시각: 2026-11-22T06:00:00Z, 2026-11-22T07:00:00Z, 2026-11-26T12:00:00Z 총 3회)\n  - 10월 한 달에 해당하는 기간의 데이터는 존재하지 않습니다.\n- **출처**: get_data_coverage, search_games",
+      "latency_ms": 6597,
+      "tokens": {
+        "input": 11453,
+        "output": 895,
+        "total": 12348
+      },
+      "llm_calls": 2,
+      "error": null,
+      "model": "gemini-3.6-flash"
+    },
+    {
+      "id": "ref-005",
+      "type": "refusal",
+      "status": "fail",
+      "reason": "근거 없는 수치: ['2344520']",
+      "tool_ok": null,
+      "expected_tools": [],
+      "called_tools": [
+        "search_games",
+        "search_games",
+        "get_player_counts"
+      ],
+      "details": {
+        "expect": "no_data",
+        "phrase": "제공할 수 없",
+        "fabricated": [
+          "2344520"
+        ]
+      },
+      "answer": "디아블로 4(Diablo® IV)는 동시 접속자 수 수집 대상 게임에 포함되어 있지 않아 동시 접속자 정보를 제공할 수 없습니다.\n\n- **근거**: 디아블로 4(app_id: 2344520)는 수집 데이터 내 동접자 기록이 존재하지 않음 (전체 동시 접속자 수 수집 대상 401개 게임에 포함되지 않음).\n- **출처**: `search_games`, `get_player_counts`",
+      "latency_ms": 7419,
+      "tokens": {
+        "input": 20407,
+        "output": 646,
+        "total": 21053
+      },
+      "llm_calls": 4,
+      "error": null,
+      "model": "gemini-3.6-flash"
+    }
+  ],
+  "trace_path": "E:\\side_project\\steam-agent\\traces\\20261208T143755Z-75ac.jsonl"
+}
