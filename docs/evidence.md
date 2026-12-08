@@ -44,7 +44,35 @@
 권한 검증 (2026-12-08, `scripts/sql/02_verify_agent_ro.sql`)
 - `agent_ro`: superuser·createdb·createrole·inherit 모두 false, `statement_timeout=5s`, SELECT 권한은 대상 5개 테이블만
 - SELECT `dim_apps` 성공 (202,540행) / INSERT `dim_apps` → `permission denied` / 권한 밖 `fact_price_history` 조회 → `permission denied`
-- 컨테이너 안에서 `psql -U agent_ro`로 로컬 소켓에 접속해 검증함. 이 소켓은 pg_hba가 trust라 비밀번호 확인 없이 들어감. 호스트 5434 포트로 들어오는 비밀번호(scram) 접속은 아직 확인하지 않음
+- 컨테이너 안에서 `psql -U agent_ro`로 로컬 소켓에 접속해 검증함. 이 소켓은 pg_hba가 trust라 비밀번호 확인 없이 들어감. 호스트 5434 포트로 들어오는 비밀번호(scram) 접속은 아직 확인하지 않음 → 1단계에서 확인 (아래 'DB 접속·가격 단위 (1단계)')
+
+## DB 접속·가격 단위 (1단계)
+
+호스트 비밀번호 접속 (2026-12-08, `uv run pytest tests/test_db_connection.py`)
+- `test_host_password_login_scram` 통과: 호스트 `127.0.0.1:5434` TCP로 `agent_ro` 비밀번호 접속 성공
+  - 세션 값: `current_user=agent_ro`, `inet_client_addr()` 있음(TCP, 소켓 아님, 컨테이너에서 본 주소 172.19.0.1),
+    `password_encryption=scram-sha-256`, `transaction_read_only=on`, `statement_timeout=5s`
+- `test_wrong_password_rejected` 통과: 틀린 비밀번호 → `password authentication failed`. 호스트 접속은 trust가 아니라 비밀번호 인증
+  - 한계: `pg_hba_file_rules`는 agent_ro 권한으로 볼 수 없어 hba 방식명(scram-sha-256)을 직접 읽지는 못함. 서버 `password_encryption`이 scram-sha-256이고 비밀번호가 검사된다는 것까지 확인
+- `test_write_rejected_in_read_only_session` 통과: 읽기 전용 세션에서 `CREATE TEMP TABLE` → `ReadOnlySqlTransaction`
+
+KR 가격 저장 단위 (2026-12-08, `agent_ro`로 `fact_price_intervals` 조회, `tests/test_units_errors.py::test_kr_prices_stored_times_100`)
+
+| 확인 | 값 | 결론 |
+|---|---|---|
+| `country_code` 분포 | KR 213,996건 (전부) | 가격은 KR 스토어 값만 있음 |
+| ELDEN RING (1245620) `final_price_cents` | 6,480,000 | 64,800원 |
+| Stardew Valley (413150) | 1,600,000 | 16,000원 |
+| Cyberpunk 2077 (1091500) / Hollow Knight (367520) | 6,600,000 / 1,650,000 | 66,000원 / 16,500원 |
+| KR 가격 있는 구간 / 100의 배수가 아닌 구간 | 131,340 / 0 | 모두 ×100 저장 |
+| 최솟값 / 최댓값 | 52,000 / 197,000,000 | 520원 / 1,970,000원 |
+| 가장 흔한 값 | 110,000 (10,094건), 560,000 (8,919건) | 1,100원, 5,600원 |
+
+- 결론: KR 가격은 원 × 100으로 저장된다. 도구는 `steam_mcp.units.cents_to_won`(÷100)으로 원 단위를 반환한다
+- 위 게임별 원화 값이 실제 KR 스토어 정가와 같은지는 스토어 화면과 대조하지 않았다 (일반적인 KR 가격대와 맞는다는 판단은 추정)
+
+도구 응답 시간 (2026-12-08, 로컬, 1회 측정, 참고용)
+- `get_data_coverage` 캐시 없이 첫 호출 약 0.3초, `search_games` 약 0.04초 (`MCPServer.call_tool` 직접 호출)
 
 ## 평가 결과
 
@@ -64,6 +92,8 @@
 - 사용 버전 (ADK · MCP SDK · 모델): 2026-12-08 확인, 상세 [notes/stage0-libs.md](notes/stage0-libs.md)
   - Python 3.12.10 (python.org 서명 빌드, `py install 3.12`) · uv 0.13.13
   - google-adk 2.16.0 (google-genai 3.8.0) · mcp 2.3.0 · psycopg[binary] 3.3.10 · pgvector 0.5.1 · pytest 9.2.0 · ruff 0.17.6
+  - python-dotenv 1.2.4 (1단계에서 직접 의존성으로 추가, 이미 uv.lock에 간접 의존성으로 있던 버전) · anyio 4.16.0 pytest 플러그인으로 비동기 테스트
+  - mcp 2.3.0 확인 사항 (설치 소스 `mcp/server/mcpserver/`): `MCPServer.add_tool(fn, annotations=ToolAnnotations(read_only_hint=...))`, sync 도구 함수는 `anyio.to_thread`로 워커 스레드에서 실행, `ToolError` 메시지는 `is_error=True`로 모델에 전달되고 그 밖의 예외는 `Error executing tool <name>`만 전달, 테스트용 in-process 클라이언트 `mcp.Client(server)`
     - 출처: PyPI JSON API `info.version`, 설치는 `uv sync` → `uv.lock`
   - ADK MCP 연결: `google.adk.tools.mcp_tool.McpToolset` + `mcp_session_manager.StdioConnectionParams` / `StreamableHTTPConnectionParams` (설치 소스 + https://adk.dev/tools-custom/mcp-tools/)
   - MCP SDK 2.x: `FastMCP` → `mcp.server.mcpserver.MCPServer` 로 이름 변경 (설치 소스)

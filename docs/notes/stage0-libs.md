@@ -64,7 +64,9 @@ from mcp import StdioServerParameters
 # stdio
 McpToolset(
     connection_params=StdioConnectionParams(
-        server_params=StdioServerParameters(command="uv", args=["run", "python", "-m", "steam_mcp"]),
+        server_params=StdioServerParameters(
+            command="uv", args=["run", "python", "-m", "steam_mcp"]
+        ),
         timeout=10,
     ),
     tool_filter=["search_games", "get_price_history"],
