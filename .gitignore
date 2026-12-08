@@ -6,3 +6,4 @@ traces/
 data/
 .pytest_cache/
 .ruff_cache/
+eval/results/*-dry.json

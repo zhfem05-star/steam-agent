@@ -58,12 +58,12 @@
 
 ## 2단계. 에이전트 + 평가 하네스
 
-- [ ] `src/steam_agent/` ADK `LlmAgent` + MCP 도구 연결, 시스템 프롬프트 v1 (`prompts/system_v1.md`)
-- [ ] 트레이스 기록: 질문·도구 호출(이름·인자·결과 크기·지연)·최종 답변·토큰 → `traces/*.jsonl`
-- [ ] `adk web`과 CLI에서 대화 확인
-- [ ] [evaluation.md](evaluation.md) 테스트 세트 v1 작성 (문서 질문 10개는 3단계에서 채점 활성화)
+- [x] `src/steam_agent/` ADK `LlmAgent` + MCP 도구 연결, 시스템 프롬프트 v1 (`prompts/system_v1.md`)
+- [x] 트레이스 기록: 질문·도구 호출(이름·인자·결과 크기·지연)·최종 답변·토큰 → `traces/*.jsonl`
+- [x] `adk web`과 CLI에서 대화 확인
+- [x] [evaluation.md](evaluation.md) 테스트 세트 v1 작성 (문서 질문 10개는 3단계에서 채점 활성화)
   - 수치 정답은 `truth_sql` 실행으로 고정
-- [ ] `eval/run.py` 규칙 채점 + 요약 출력
+- [x] `eval/run.py` 규칙 채점 + 요약 출력
 - [ ] **기준 점수(baseline) 기록** → evidence.md
 
 **완료 기준**: 평가 1회 전체 실행, 기준 점수와 실패 케이스 목록 기록. 이 단계에서는 점수를 올리려고 프롬프트를 고치지 않는다

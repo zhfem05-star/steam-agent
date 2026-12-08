@@ -76,3 +76,12 @@ cases:
 - `--dry-run`: 모델을 부르지 않는 가짜 runner로 채점 경로만 검사. **실제 전체 실행은 오케스트레이터가 사용자 승인 후에만**
 - 결과: `traces/<run_id>.jsonl` + `eval/results/<run_id>.json` + 콘솔 요약 ([evaluation.md](../evaluation.md) 2절 형식)
 - 2단계에서 docs 유형은 `skipped`로 표시하고 합계에서 뺀다 (3단계에서 활성화)
+
+## 5. 병합 후 결정 (2026-12-08, 오케스트레이터)
+
+- `run_question`에 키워드 인자 `run_id: str | None = None`, `timeout_s: float | None = 180` 추가 (agent 담당 제안 채택)
+- TraceRecord 기준: `is_error`는 MCP `isError` 또는 ADK 최상위 `error` 키. `tokens.input`=`prompt_token_count` 합, `output`=답변+생각 토큰 합, `total`=`total_token_count` 합
+- `expected`는 `truth_sql` 결과의 모든 행·열을 순서대로 펼친 수 리스트. 열마다 고유 별칭(`AS`) 필수 (dict 키 충돌 방지)
+- 비율은 **% 값**(예: 93)으로 쓴다. 채점기는 0~1 비율 표기도 함께 비교
+- refusal의 `refuse`·`no_data`는 v1에서 구분하지 않고 둘 다 정답 (구분은 v2에서 검토)
+- `pyyaml` 직접 의존성 추가, ruff `src`·pytest `pythonpath`에 `.` 추가 (`eval` 패키지)

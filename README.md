@@ -33,4 +33,20 @@ uv run pytest
 
 Claude Code에서는 레포의 `.mcp.json`으로 같은 서버를 쓸 수 있다.
 
+## 에이전트 (Google ADK + Gemini)
+
+```bash
+uv run python -m steam_agent "엘든링 지금 얼마야?"   # 답변 + 트레이스 요약 (traces/cli.jsonl)
+uv run adk web src                                  # ADK 개발 UI
+STEAM_AGENT_MODEL=gemini-3.6-flash uv run python -m steam_agent "..."   # 모델 바꾸기
+```
+
+## 평가
+
+```bash
+uv run python -m eval.build_truth                       # 정답(truth_sql) 검증
+uv run python -m eval.run --set eval/cases_v1.yaml --dry-run   # 모델 호출 없이 채점 경로 확인
+uv run python -m eval.run --set eval/cases_v1.yaml --yes --sleep 5   # 실제 실행 (비용 발생)
+```
+
 > 개발 중. 설계: [docs/design.md](docs/design.md) · 로드맵: [docs/roadmap.md](docs/roadmap.md) · 평가: [docs/evaluation.md](docs/evaluation.md)

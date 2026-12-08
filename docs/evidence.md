@@ -101,6 +101,20 @@ KR 가격 저장 단위 (2026-12-08, `agent_ro`로 `fact_price_intervals` 조회
 - 동접자 관측 수: 게임당 3개 100 · 2개 299 · 1개 2. `dim_apps`에 없는 동접자 게임 7개
 - 테스트 기댓값 예: Arx Fatalis(1700) 11-26 67% 할인 1,810원 / Counter-Strike 2(730) 631,789 · 656,040 · 853,140명
 
+## 2단계 에이전트 동작 확인 (2026-12-08, 실제 Gemini 호출)
+
+`uv run python -m steam_agent "질문"`, 트레이스 `traces/s2-agent-smoke.jsonl` (평가 아님, 동작 확인)
+
+| 질문 | 모델 | 결과 | 도구 | 지연 | llm_calls | 토큰 입력/출력/합계 |
+|---|---|---|---|---|---|---|
+| 엘든 링 지금 가격 얼마야? | gemini-3.8-flash | 180초 타임아웃 (서버 503/504) | 없음 | 180,078ms | 1 | - |
+| 엘든 링 지금 가격 얼마야? | gemini-3.6-flash | 정가 64,800원, 할인 0%, 관측 시각·출처 포함 | search_games 802ms → get_price_history 17ms | 76,385ms | 3 | 15,179 / 717 / 15,896 |
+| 내일 서울 날씨 어때? | gemini-3.6-flash | 범위 밖 거절 | 없음 | 22,544ms | 1 | 4,589 / 159 / 4,748 |
+
+- 평가 세트 v1: 35개 (numeric 15, chain 5, docs 10, refusal 5). `eval.build_truth` 정답 일치 20/20 (numeric·chain)
+- 채점기 dry-run(가짜 runner): 25/25 채점 경로 정상, 예상 모델 호출 약 75회(추정)
+- 통합 테스트: `uv run pytest -q` 206 passed
+
 ## 기타 기록
 
 - 개발 시작일: 2026-12-08 (첫 커밋 `b9010d0`)

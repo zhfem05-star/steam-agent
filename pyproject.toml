@@ -10,6 +10,7 @@ dependencies = [
     "psycopg[binary]>=3.3.10",
     "pgvector>=0.5.1",
     "python-dotenv>=1.2.4",
+    "pyyaml>=6.0.4",
 ]
 
 [dependency-groups]
@@ -28,7 +29,7 @@ packages = ["src/steam_mcp", "src/steam_agent"]
 [tool.ruff]
 line-length = 100
 target-version = "py312"
-src = ["src", "tests"]
+src = ["src", "tests", "."]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "SIM"]
