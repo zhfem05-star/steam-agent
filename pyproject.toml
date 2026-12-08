@@ -38,7 +38,7 @@ quote-style = "double"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["src"]
+pythonpath = ["src", "."]  # "." : 레포 루트의 eval 패키지 (eval/run.py) 테스트용
 addopts = "-ra"
 
 [tool.uv]
