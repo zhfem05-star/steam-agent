@@ -228,3 +228,27 @@ def test_final_text_skips_thoughts() -> None:
         role="model", parts=[types.Part(text="생각", thought=True), types.Part(text="답")]
     )
     assert runner_mod.final_text(content) == "답"
+
+
+def test_tools_for_prompt_versions() -> None:
+    """v1은 baseline 도구 5개 그대로, v2는 search_docs 추가."""
+    from steam_agent.agent import TOOL_NAMES, tools_for
+
+    assert tools_for("v1") == TOOL_NAMES
+    assert "search_docs" not in tools_for("v1")
+    assert tools_for("v2") == [*TOOL_NAMES, "search_docs"]
+
+
+def test_prompt_v2_extends_v1() -> None:
+    from steam_agent.config import load_prompt
+
+    v1, v2 = load_prompt("v1"), load_prompt("v2")
+    assert "search_docs" in v2 and "search_docs" not in v1
+    assert v2.startswith(v1.split("# 문서 검색")[0][:200])
+
+
+def test_result_preview_only_for_search_docs() -> None:
+    from steam_agent.trace import PREVIEW_MAX_CHARS, PREVIEW_TOOLS, result_preview
+
+    assert {"search_docs"} == PREVIEW_TOOLS
+    assert len(result_preview({"x": "a" * 10000})) == PREVIEW_MAX_CHARS

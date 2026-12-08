@@ -84,6 +84,22 @@ KR 가격 저장 단위 (2026-12-08, `agent_ro`로 `fact_price_intervals` 조회
 
 | 날짜 | 분할 방식 | 조각 수 | hit@1 | hit@3 | 비고 |
 |---|---|---|---|---|---|
+| 2026-12-08 | heading (##/### 제목, 최대 1,500자) | 146 | 8/10 (80%) | **10/10 (100%)** | 채택. run `retrieval-20261208T144841Z-f068` |
+| 2026-12-08 | fixed (800자 + 200자 겹침) | 145 | 8/10 (80%) | 9/10 (90%) | doc-010 miss |
+
+- 조건: 세트 v1 docs 10문항, k=3, 임베딩 `gemini-embedding-001` 768차원(L2 정규화), 질의 `RETRIEVAL_QUERY`·문서 `RETRIEVAL_DOCUMENT`, steam_analysis commit `1f759e3`, 명령 `uv run python -m eval.retrieval --set eval/cases_v1.yaml --strategy both`
+- 선택 이유: hit@3에서 heading이 앞섬(10 vs 9). 조각 합계 글자 수도 heading 85,610자 < fixed 113,162자(겹침 없음) → 임베딩·저장 비용이 작음
+- 해석 주의: doc-010("같은 리뷰 판단 키")의 정답 경로는 `README.md`지만 두 방식 모두 1위가 `docs/review_checkpoints.md > 경계 겹침과 중복 제거`. 그 문서에도 답이 있을 가능성이 큼 → 정답 경로가 하나뿐인 케이스 설계 한계 (v2에서 복수 정답 검토). v1은 고치지 않음
+- 표본 10문항이라 두 방식 차이(1문항)는 작다
+
+### 3단계 적재·임베딩 (2026-12-08, rag 담당 측정)
+
+- 문서 DB: `pgvector/pgvector:0.8.7-pg18-trixie` (확장 vector 0.8.7), 127.0.0.1:5436, 정확 검색(ANN 색인 없음)
+- 적재: steam_analysis `docs/*.md` 8개 + `README.md` (`git show HEAD:` 로 커밋 내용만), heading 146 / fixed 145 조각
+- heading 조각 길이(자): 최소 72, 중앙 478, 최대 1,486, 평균 586
+- `search_docs` 유사도 하한 0.60: 평가 세트와 겹치지 않는 질의 10개로 측정, 문서 안 top-1 0.617~0.809, 문서 밖 0.504~0.602 (표본 10개, 확정값 아님)
+- 임베딩 호출: 적재·측정·테스트 합계 요청 20회, 텍스트 740개, 약 51만 자 → 상한 약 0.08달러 **추정**
+
 
 ## 1단계 MCP 서버 검증 (2026-12-08)
 

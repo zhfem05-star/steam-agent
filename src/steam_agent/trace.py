@@ -43,6 +43,20 @@ def result_is_error(result: Any) -> bool:
     return result.get("isError") is True or result.get("is_error") is True or "error" in result
 
 
+# 결과 본문 미리보기를 남길 도구 (채점기가 검색 출처를 확인하는 데 씀). 데이터 도구는 크기만 기록.
+PREVIEW_TOOLS = {"search_docs"}
+PREVIEW_MAX_CHARS = 4000
+
+
+def result_preview(result: Any) -> str:
+    """결과를 JSON 문자열로 바꿔 앞부분만 자른다."""
+    try:
+        text = json.dumps(result, ensure_ascii=False, default=str)
+    except (TypeError, ValueError):
+        text = str(result)
+    return text[:PREVIEW_MAX_CHARS]
+
+
 def result_chars(result: Any) -> int:
     """결과를 JSON 문자열로 바꾼 길이 (모델에 들어가는 크기의 근사)."""
     try:
@@ -111,18 +125,20 @@ class TraceCollector(BasePlugin):
         *,
         is_error: bool,
         chars: int,
+        preview: str | None = None,
     ) -> None:
         started = self._tool_started.pop(self._call_key(tool, tool_context), None)
         latency_ms = round((time.perf_counter() - started) * 1000) if started is not None else None
-        self.tool_calls.append(
-            {
-                "name": tool.name,
-                "args": dict(tool_args),
-                "is_error": is_error,
-                "result_chars": chars,
-                "latency_ms": latency_ms,
-            }
-        )
+        call: dict[str, Any] = {
+            "name": tool.name,
+            "args": dict(tool_args),
+            "is_error": is_error,
+            "result_chars": chars,
+            "latency_ms": latency_ms,
+        }
+        if preview is not None:
+            call["result_preview"] = preview
+        self.tool_calls.append(call)
 
     async def after_tool_callback(
         self,
@@ -138,6 +154,7 @@ class TraceCollector(BasePlugin):
             tool_context,
             is_error=result_is_error(result),
             chars=result_chars(result),
+            preview=result_preview(result) if tool.name in PREVIEW_TOOLS else None,
         )
         return None
 

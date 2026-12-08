@@ -33,6 +33,19 @@ TOOL_NAMES = [
     "get_data_coverage",
 ]
 
+# 프롬프트 버전별 도구 집합. v1(2단계 baseline)은 데이터 도구 5개 그대로 두어 재현성을 지킨다.
+# v2 = v1 + 문서 검색(3단계). 버전을 비교할 때 바뀐 것이 이 도구와 프롬프트 절뿐이게 한다.
+TOOLS_BY_PROMPT: dict[str, list[str]] = {
+    "v1": TOOL_NAMES,
+    "v2": [*TOOL_NAMES, "search_docs"],
+}
+
+
+def tools_for(prompt_version: str) -> list[str]:
+    """프롬프트 버전에 맞는 도구 이름 목록. 모르는 버전은 최신 도구 집합."""
+    return list(TOOLS_BY_PROMPT.get(prompt_version, TOOLS_BY_PROMPT["v2"]))
+
+
 # MCP 서버 첫 연결은 `uv run` 기동 + DB 연결까지 포함하므로 기본 5초보다 넉넉히.
 MCP_TIMEOUT_S = 30.0
 
@@ -51,7 +64,7 @@ def mcp_server_env() -> dict[str, str]:
     return env
 
 
-def build_toolset() -> McpToolset:
+def build_toolset(tool_names: list[str] | None = None) -> McpToolset:
     """steam-mcp 서버를 stdio로 띄우는 도구 세트. 연결은 첫 사용 때 열린다."""
     return McpToolset(
         connection_params=StdioConnectionParams(
@@ -63,7 +76,7 @@ def build_toolset() -> McpToolset:
             ),
             timeout=MCP_TIMEOUT_S,
         ),
-        tool_filter=list(TOOL_NAMES),
+        tool_filter=list(tool_names or TOOL_NAMES),
     )
 
 
@@ -75,7 +88,7 @@ def build_agent(prompt_version: str = "v1", model: str | None = None) -> LlmAgen
         model=model or get_model(),
         description="Steam 수집 데이터(가격·리뷰·동시 접속자)에 답하는 분석 에이전트",
         static_instruction=load_prompt(prompt_version),
-        tools=[build_toolset()],
+        tools=[build_toolset(tools_for(prompt_version))],
     )
 
 

@@ -70,11 +70,11 @@
 
 ## 3단계. 문서 RAG
 
-- [ ] 문서 DB(pgvector) 컨테이너 `docker-compose.yml`
-- [ ] 적재 스크립트 `scripts/ingest_docs.py`: steam_analysis `docs/*.md`·README → 제목 단위 분할 → 임베딩 → `doc_chunks` (커밋 SHA 기록)
-- [ ] `search_docs` 도구 추가 (k 상한, 유사도 하한, 출처 반환)
-- [ ] 검색만 따로 평가: 문서 질문 10개 hit@1·hit@3
-- [ ] 분할 방식 비교 1회 (제목 단위 vs 고정 길이) → 결과와 선택 이유 기록
+- [x] 문서 DB(pgvector) 컨테이너 `docker-compose.yml`
+- [x] 적재 스크립트 `scripts/ingest_docs.py`: steam_analysis `docs/*.md`·README → 제목 단위 분할 → 임베딩 → `doc_chunks` (커밋 SHA 기록)
+- [x] `search_docs` 도구 추가 (k 상한, 유사도 하한, 출처 반환)
+- [x] 검색만 따로 평가: 문서 질문 10개 hit@1·hit@3
+- [x] 분할 방식 비교 1회 (제목 단위 vs 고정 길이) → 결과와 선택 이유 기록
 
 **완료 기준**: 문서 질문 채점 포함 전체 평가 재실행, hit@k와 분할 비교 결과 기록
 
