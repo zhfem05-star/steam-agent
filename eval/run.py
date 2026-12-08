@@ -2,12 +2,13 @@
 
 사용:
     uv run python -m eval.run --set eval/cases_v1.yaml [--limit N] [--only id,...]
-                              [--dry-run] [--yes] [--sleep SEC]
+                              [--dry-run] [--yes] [--sleep SEC] [--enable-docs]
 
 - `--dry-run`: 모델을 부르지 않는 가짜 runner로 채점 경로만 검사한다.
 - 실제 실행은 비용이 든다. 케이스 수·예상 모델 호출 수를 출력하고 `--yes`가 없으면 멈춘다.
 - 결과: `traces/<run_id>.jsonl`(케이스별 TraceRecord) + `eval/results/<run_id>.json` + 콘솔 요약.
-- 2단계에서 docs 유형은 실행하지 않고 `skipped`로 표시, 합계에서 뺀다.
+- 기본은 2단계처럼 docs 유형을 실행하지 않고 `skipped`로 표시, 합계에서 뺀다.
+  `--enable-docs`를 주면 docs도 실행·채점한다 (3단계, 판정 규칙은 `grade_docs`).
 
 트레이스 파일은 runner의 `trace_path`를 쓰지 않고 하네스가 직접 쓴다. 계약상 run_question에
 run_id 인자가 없어서, 한 번의 평가 실행에 속한 레코드가 같은 run_id를 갖도록 하네스가 덮어쓴다.
@@ -33,7 +34,8 @@ from typing import Any
 import yaml
 
 CASE_TYPES = ("numeric", "chain", "docs", "refusal")
-SKIPPED_TYPES = frozenset({"docs"})  # 2단계: 실행·채점하지 않음 (3단계에서 활성화)
+SKIPPED_TYPES = frozenset({"docs"})  # 기본: 실행·채점하지 않음 (--enable-docs로 활성화)
+DOCS_TOOL = "search_docs"
 DEFAULT_MODEL = "gemini-3.8-flash"
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -347,12 +349,99 @@ def grade_refusal(case: dict[str, Any], trace: dict[str, Any]) -> Grade:
     return Grade("pass", "", None, details)
 
 
-def grade_case(case: dict[str, Any], trace: dict[str, Any] | None) -> Grade:
-    """유형에 맞는 규칙으로 채점. docs는 2단계에서 skipped."""
+def _norm_path(path: str) -> str:
+    """출처 비교용: 역슬래시 → 슬래시, 앞의 `./` 제거, 대소문자 무시."""
+    p = path.strip().replace("\\", "/")
+    while p.startswith("./"):
+        p = p[2:]
+    return p.lstrip("/").casefold()
+
+
+def cited_source(expected: str, text: str) -> str | None:
+    """text에 기대 출처가 나오면 나온 형태(경로 또는 파일 이름), 없으면 None.
+
+    경로(`docs/collection_spec.md`)를 먼저 찾고, 없으면 파일 이름(`collection_spec.md`)을 찾는다.
+    양쪽 모두 정규화해서 비교하므로 `docs\\collection_spec.md`, `./docs/...`, 대소문자 차이도 인정.
+    """
+    hay = _norm_path(text)
+    path = _norm_path(expected)
+    if path and path in hay:
+        return path
+    name = path.rsplit("/", 1)[-1]
+    if name and name in hay:
+        return name
+    return None
+
+
+def _tool_result_texts(trace: dict[str, Any], tool: str) -> list[str]:
+    """트레이스에 도구 결과 본문이 있으면 문자열로 모은다.
+
+    2단계 트레이스 계약은 결과 본문 대신 result_chars만 남긴다. 그래서 지금은 보통 빈 목록이고
+    출처 판정은 답변에 의존한다. 나중에 `result`(또는 `result_preview`)를 남기면 그대로 쓴다.
+    """
+    texts = []
+    for c in trace.get("tool_calls") or []:
+        if c.get("name") != tool:
+            continue
+        for key in ("result", "result_preview"):
+            if c.get(key) is not None:
+                v = c[key]
+                texts.append(v if isinstance(v, str) else json.dumps(v, ensure_ascii=False))
+    return texts
+
+
+def grade_docs(case: dict[str, Any], trace: dict[str, Any]) -> Grade:
+    """docs (--enable-docs일 때만): 문서 검색을 했고 기대 출처를 댔으면 정답.
+
+    판정 규칙 (3단계):
+    1. 실행 오류(error)면 오답.
+    2. 트레이스에 `search_docs` 호출이 하나라도 있어야 한다 (오류 결과여도 호출은 인정).
+       없으면 "문서 검색 미호출"로 오답. 기억으로 답한 것은 출처 근거가 없다고 본다.
+    3. `expected_sources` 중 하나라도 출처로 나와야 한다. 찾는 곳은
+       (a) search_docs 결과 본문(트레이스에 남아 있을 때만, `_tool_result_texts`)과 (b) 최종 답변.
+       경로 또는 파일 이름이 나오면 인정한다 (`cited_source`). 경로 표기 차이는 정규화한다.
+    4. 답변 내용(수치·사실)의 정확성은 규칙으로 보지 않는다. note와 대조는 사람·LLM 채점 몫.
+    tool_ok는 None으로 둔다: 도구 선택 정확도는 expected_tools가 있는 케이스만 센다 (기존 정의).
+    검색 호출 여부는 details.search_called에 남긴다.
+    """
+    if trace.get("error"):
+        return Grade("fail", f"error: {trace['error']}")
+    searched = DOCS_TOOL in called_tools(trace)
+    answer = trace.get("answer") or ""
+    result_texts = _tool_result_texts(trace, DOCS_TOOL)
+    expected = list(case.get("expected_sources") or [])
+    details: dict[str, Any] = {
+        "search_called": searched,
+        "expected_sources": expected,
+        "cited_in_answer": None,
+        "cited_in_result": None,
+    }
+    if not searched:
+        return Grade("fail", f"문서 검색 미호출 ({DOCS_TOOL})", None, details)
+    for e in expected:
+        details["cited_in_answer"] = details["cited_in_answer"] or cited_source(e, answer)
+        for t in result_texts:
+            details["cited_in_result"] = details["cited_in_result"] or cited_source(e, t)
+    if not (details["cited_in_answer"] or details["cited_in_result"]):
+        return Grade("fail", f"기대 출처 없음: {expected}", None, details)
+    return Grade("pass", "", None, details)
+
+
+def skipped_types(enable_docs: bool = False) -> frozenset[str]:
+    """실행·채점하지 않을 유형. --enable-docs면 없음."""
+    return frozenset() if enable_docs else SKIPPED_TYPES
+
+
+def grade_case(
+    case: dict[str, Any], trace: dict[str, Any] | None, *, enable_docs: bool = False
+) -> Grade:
+    """유형에 맞는 규칙으로 채점. docs는 enable_docs가 아니면 skipped."""
     ctype = case["type"]
-    if ctype in SKIPPED_TYPES:
+    if ctype in skipped_types(enable_docs):
         return Grade("skipped", "2단계에서 docs 채점 비활성")
     assert trace is not None
+    if ctype == "docs":
+        return grade_docs(case, trace)
     if ctype == "numeric":
         return grade_numeric(case, trace)
     if ctype == "chain":
@@ -503,15 +592,15 @@ def new_run_id(now: datetime | None = None) -> str:
     return f"{now.strftime('%Y%m%dT%H%M%SZ')}-{secrets.token_hex(2)}"
 
 
-def estimate_llm_calls(cases: list[dict[str, Any]]) -> int:
+def estimate_llm_calls(cases: list[dict[str, Any]], *, enable_docs: bool = False) -> int:
     """예상 모델 호출 수 (추정). 도구 호출마다 한 턴 + 최종 답 한 턴으로 본다.
 
-    expected_tools가 있으면 len+1, 없으면(refusal) 2 (get_data_coverage 확인 + 답).
-    docs(2단계 skipped)는 0.
+    expected_tools가 있으면 len+1, 없으면(refusal, docs) 2 (도구 1회 + 답).
+    docs는 enable_docs가 아니면 skipped라 0.
     """
     total = 0
     for c in cases:
-        if c["type"] in SKIPPED_TYPES:
+        if c["type"] in skipped_types(enable_docs):
             continue
         tools = c.get("expected_tools") or []
         total += len(tools) + 1 if tools else 2
@@ -560,6 +649,7 @@ async def run_eval(
     prompt_version: str = "v1",
     sleep: float = 0.0,
     log: Callable[[str], None] = print,
+    enable_docs: bool = False,
 ) -> list[dict[str, Any]]:
     """케이스를 순서대로 실행·채점하고 트레이스를 JSONL로 덧붙인다. 케이스 결과 목록을 반환.
 
@@ -568,8 +658,9 @@ async def run_eval(
     trace_path.parent.mkdir(parents=True, exist_ok=True)
     results: list[dict[str, Any]] = []
     ran_any = False
+    skip = skipped_types(enable_docs)
     for idx, case in enumerate(cases, 1):
-        if case["type"] in SKIPPED_TYPES:
+        if case["type"] in skip:
             trace = None
         else:
             if ran_any and sleep > 0:
@@ -588,7 +679,7 @@ async def run_eval(
                 # 한도 초과 뒤 케이스는 모두 같은 오류로 실패해 점수를 오염시킨다 → 실행 중단
                 log(f"[{idx}/{len(cases)}] {case['id']:<10} 중단: 모델 요청 한도 초과 (429)")
                 raise QuotaExhaustedError(case["id"], results)
-        grade = grade_case(case, trace)
+        grade = grade_case(case, trace, enable_docs=enable_docs)
         trace = trace or {}
         results.append(
             {
@@ -616,7 +707,8 @@ def make_fake_runner(cases: list[dict[str, Any]]) -> Runner:
     """--dry-run·테스트용 가짜 runner. 모델을 부르지 않고 '완벽한' 답을 만든다.
 
     numeric·chain: expected_tools를 호출한 것으로 하고 expected 수치를 답변에 넣는다.
-    refusal: 데이터 없음 문장을 답한다. 채점 경로가 끝까지 도는지만 확인하는 용도.
+    refusal: 데이터 없음 문장을 답한다. docs(--enable-docs): search_docs를 호출하고
+    expected_sources를 출처로 단다. 채점 경로가 끝까지 도는지만 확인하는 용도.
     """
     by_id = {c["id"]: c for c in cases}
 
@@ -631,6 +723,13 @@ def make_fake_runner(cases: list[dict[str, Any]]) -> Runner:
         if case.get("type") == "refusal":
             answer = "요청하신 기간의 데이터가 없습니다. 수집 범위는 2026-11-22 ~ 2026-11-26입니다."
             tools = ["get_data_coverage"]
+        elif case.get("type") == "docs":
+            answer = (
+                "문서 기준 답변입니다. (출처: "
+                + ", ".join(case.get("expected_sources") or [])
+                + ")"
+            )
+            tools = [DOCS_TOOL]
         else:
             expected = case.get("expected", [])
             values = expected if isinstance(expected, list) else [expected]
@@ -677,6 +776,9 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--yes", action="store_true", help="실제 모델 호출 실행 확인 (비용 발생)")
     p.add_argument("--sleep", type=float, default=0.0, help="케이스 사이 대기 초 (무료 한도 대비)")
     p.add_argument("--prompt-version", default="v1")
+    p.add_argument(
+        "--enable-docs", action="store_true", help="docs 유형도 실행·채점 (기본: skipped)"
+    )
     p.add_argument("--traces-dir", type=Path, default=ROOT / "traces")
     p.add_argument("--results-dir", type=Path, default=ROOT / "eval" / "results")
     return p
@@ -697,9 +799,10 @@ def main(argv: list[str] | None = None, *, runner: Runner | None = None) -> int:
         print(f"케이스 로드 실패: {exc}", file=sys.stderr)
         return 1
 
-    n_run = sum(c["type"] not in SKIPPED_TYPES for c in cases)
+    skip = skipped_types(args.enable_docs)
+    n_run = sum(c["type"] not in skip for c in cases)
     n_skip = len(cases) - n_run
-    est = estimate_llm_calls(cases)
+    est = estimate_llm_calls(cases, enable_docs=args.enable_docs)
     model = "dry-run" if args.dry_run else os.environ.get("STEAM_AGENT_MODEL", DEFAULT_MODEL)
     print(
         f"set={meta.get('version', '?')} 케이스 {len(cases)}개 (실행 {n_run}, skipped {n_skip})"
@@ -729,6 +832,7 @@ def main(argv: list[str] | None = None, *, runner: Runner | None = None) -> int:
                 trace_path=trace_path,
                 prompt_version=args.prompt_version,
                 sleep=args.sleep,
+                enable_docs=args.enable_docs,
             )
         )
     except QuotaExhaustedError as exc:
@@ -765,6 +869,7 @@ def main(argv: list[str] | None = None, *, runner: Runner | None = None) -> int:
         "model": model,
         "prompt_version": args.prompt_version,
         "dry_run": args.dry_run,
+        "enable_docs": args.enable_docs,
         "filters": {"only": args.only, "limit": args.limit},
         "estimated_llm_calls": est,
         "summary": summary,
