@@ -21,8 +21,14 @@ def test_tool_modules_discovered() -> None:
 async def test_tools_listed_with_descriptions() -> None:
     async with Client(create_server()) as client:
         tools = {t.name: t for t in (await client.list_tools()).tools}
-    # 다른 담당자가 도구를 추가해도 깨지지 않도록 부분 집합으로 확인
-    assert {"get_data_coverage", "search_games"} <= tools.keys()
+    # 1단계 확정 도구 5개 (design.md 4절). search_docs는 3단계에서 추가
+    assert set(tools) == {
+        "get_data_coverage",
+        "search_games",
+        "get_price_history",
+        "get_review_summary",
+        "get_player_counts",
+    }
     for tool in tools.values():
         # 모델이 읽는 설명: 언제 쓰는지·반환 형식을 담아야 한다
         assert tool.description and "언제 쓰나" in tool.description, tool.name

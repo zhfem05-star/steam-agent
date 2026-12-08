@@ -8,8 +8,8 @@
 | 단계 | 내용 | 예상 | 상태 |
 |---|---|---|---|
 | 0 | 환경·데이터 확인 | 0.5일 | 완료 (2026-12-08) |
-| 1 | MCP 서버 (데이터 도구) | 1일 | 진행 중 |
-| 2 | 에이전트 + 평가 하네스 + 기준 점수 | 1일 | 대기 |
+| 1 | MCP 서버 (데이터 도구) | 1일 | 완료 (2026-12-08) |
+| 2 | 에이전트 + 평가 하네스 + 기준 점수 | 1일 | 진행 중 |
 | 3 | 문서 RAG (`search_docs`) | 1일 | 대기 |
 | 4 | 개선 루프 | 1일 | 대기 |
 | 5 | 시연·문서 정리 → **포트폴리오 반영** | 0.5일 | 대기 |
@@ -44,15 +44,17 @@
 
 ## 1단계. MCP 서버
 
-- [ ] `src/steam_mcp/` MCPServer(mcp 2.x, 1.x의 FastMCP) 서버, stdio와 streamable HTTP 둘 다 실행 가능
-- [ ] 도구 구현: `get_data_coverage`, `search_games`, `get_price_history`, `get_review_summary`, `get_player_counts` (0단계에서 확정, [design.md](design.md) 4절)
-- [ ] 공통: 파라미터 바인딩, 인자 검증(기간 상한·limit), 구조화된 오류(`no_data`, `invalid_argument`, `out_of_coverage`), 가격 원 단위 변환
-- [ ] 도구 설명(docstring) 작성: 언제 쓰는지 · 인자 형식 · 반환 단위
-- [ ] pytest: 도구별 정상·경계·오류 케이스 (테스트용 소형 DB 또는 트랜잭션 롤백)
-- [ ] MCP Inspector로 도구 목록·호출 확인
-- [ ] Claude Code `.mcp.json`에 등록해 실제 호출 확인 (같은 서버를 다른 클라이언트에서도 쓰는 근거)
+- [x] `src/steam_mcp/` MCPServer(mcp 2.x, 1.x의 FastMCP) 서버, stdio와 streamable HTTP 둘 다 실행 가능
+- [x] 도구 구현: `get_data_coverage`, `search_games`, `get_price_history`, `get_review_summary`, `get_player_counts` (0단계에서 확정, [design.md](design.md) 4절)
+- [x] 공통: 파라미터 바인딩, 인자 검증(기간 상한·limit), 구조화된 오류(`no_data`, `invalid_argument`, `out_of_coverage`), 가격 원 단위 변환
+- [x] 도구 설명(docstring) 작성: 언제 쓰는지 · 인자 형식 · 반환 단위
+- [x] pytest: 도구별 정상·경계·오류 케이스 (테스트용 소형 DB 또는 트랜잭션 롤백)
+- [x] MCP Inspector로 도구 목록·호출 확인
+- [x] Claude Code `.mcp.json`에 등록해 실제 호출 확인 (같은 서버를 다른 클라이언트에서도 쓰는 근거)
 
 **완료 기준**: 테스트 통과, Inspector·Claude Code 양쪽에서 도구 호출 성공, 도구 표를 README에 정리
+
+> 결과 (2026-12-08): pytest 107개 통과, Inspector CLI·Claude Code(`.mcp.json`) 호출 성공 → [evidence.md](evidence.md). 멀티 에이전트로 진행: 공통 기반 1개 → 도구 3개 병렬
 
 ## 2단계. 에이전트 + 평가 하네스
 

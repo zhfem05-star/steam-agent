@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "steam-mcp": {
+      "type": "stdio",
+      "command": "uv",
+      "args": ["run", "python", "-m", "steam_mcp"]
+    }
+  }
+}

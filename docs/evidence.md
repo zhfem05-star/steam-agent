@@ -85,9 +85,25 @@ KR 가격 저장 단위 (2026-12-08, `agent_ro`로 `fact_price_intervals` 조회
 | 날짜 | 분할 방식 | 조각 수 | hit@1 | hit@3 | 비고 |
 |---|---|---|---|---|---|
 
+## 1단계 MCP 서버 검증 (2026-12-08)
+
+| 항목 | 방법 | 결과 |
+|---|---|---|
+| 단위 테스트 | `uv run pytest -q` (main, 로컬 스냅샷 DB) | 107 passed |
+| 정적 검사 | `uv run ruff check .`, `ruff format --check .` | 통과 |
+| MCP Inspector | `npx @modelcontextprotocol/inspector --cli uv run ... python -m steam_mcp --method tools/list` / `tools/call search_games` | 도구 5개 목록, ELDEN RING → app_id 1245620 |
+| Claude Code | `claude -p ... --mcp-config .mcp.json --strict-mcp-config` | `search_games` → `get_price_history` → `get_review_summary` 순서 호출, 64,800원·할인 0%·긍정 93% 응답 |
+
+도구 담당 에이전트가 DB에서 확인한 사실 (2026-12-08, 로컬 스냅샷)
+- 가격: KR만 저장, 원 × 100. 가격 있는 131,340건 모두 100의 배수. 예: ELDEN RING 6,480,000 → 64,800원 (스토어 화면 대조는 안 함)
+- 가격·리뷰 구간이 없는 `dim_apps` 게임 880개 (예: 3960), 반대로 `dim_apps`에 없는 app_id 1개(34330) → 이름 null 반환
+- 리뷰 구간 수: 게임당 1개 179,477 · 2개 22,134 · 3개 50
+- 동접자 관측 수: 게임당 3개 100 · 2개 299 · 1개 2. `dim_apps`에 없는 동접자 게임 7개
+- 테스트 기댓값 예: Arx Fatalis(1700) 11-26 67% 할인 1,810원 / Counter-Strike 2(730) 631,789 · 656,040 · 853,140명
+
 ## 기타 기록
 
-- 개발 시작일:
+- 개발 시작일: 2026-12-08 (첫 커밋 `b9010d0`)
 - MVP 완료일:
 - 사용 버전 (ADK · MCP SDK · 모델): 2026-12-08 확인, 상세 [notes/stage0-libs.md](notes/stage0-libs.md)
   - Python 3.12.10 (python.org 서명 빌드, `py install 3.12`) · uv 0.13.13

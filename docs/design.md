@@ -78,9 +78,9 @@ MCP 서버 steam-mcp (MCPServer, stdio / streamable HTTP)
 |---|---|---|---|---|
 | `get_data_coverage` | 없음 | 테이블별 기간·건수 | 전체 | 캐시 |
 | `search_games` | `query` (이름 일부), `limit≤10` | app_id·이름·목록 여부 | `dim_apps` | 결과 상한, ILIKE 이스케이프 |
-| `get_price_history` | `app_id` | 가격·할인 구간 목록 (원 단위, 구간 경계 시각, 할인 종료 예정 시각) | `fact_price_intervals` | 구간 수 상한 |
-| `get_review_summary` | `app_id` | 관측 시점별 리뷰 수·긍정 비율과 변화량 | `fact_review_summary_intervals` | 구간 수 상한 |
-| `get_player_counts` | `app_id` | 관측 시점별 동접자 값 (집계 없음) | `fact_player_counts` | 행 상한, 수집 대상이 아니면 `no_data` |
+| `get_price_history` | `app_id` | 현재 상태(`current`: `price_status` paid/free/no_kr_price, 판매가·할인율·할인 종료 예정) + 가격 구간 목록 (원 단위) | `fact_price_intervals` (KR) | 최근 20구간 |
+| `get_review_summary` | `app_id` | 관측 시점별 리뷰 수·긍정 비율·Steam 등급 문구와 변화량(개, %p) | `fact_review_summary_intervals` | 최근 20구간 |
+| `get_player_counts` | `app_id` | 관측 시점별 동접자 값 (집계 없음, 상위 100 순위) | `fact_player_counts` | 최근 3개, 수집 대상이 아니면 `no_data` |
 | `search_docs` | `query`, `k≤5` | 문서 조각 + 파일·제목 출처 + 유사도 | pgvector | k 상한, 유사도 하한 미만은 제외 |
 
 - **도구 목록 확정 (2026-12-08, 0단계 결과)**: 로컬 스냅샷은 2026-11-22 ~ 11-26, 가격·리뷰 관측 2회, 동접자 관측 3회·약 400개 게임뿐이다 ([evidence.md](evidence.md), [notes/stage0-data.md](notes/stage0-data.md)). 이 스냅샷으로 진행하기로 결정했다
@@ -89,7 +89,7 @@ MCP 서버 steam-mcp (MCPServer, stdio / streamable HTTP)
   - 기간 인자(`start`·`end`)는 두지 않는다. 데이터 범위가 4일이라 의미가 없고, 기간·추세 질문은 `get_data_coverage`로 범위를 확인해 거절한다
   - 구간 테이블은 변경이 관측된 시점만 안다. 바뀐 정확한 시각은 모르고 `(직전 관측, 다음 관측]` 사이라는 것만 도구 설명에 명시
 - `get_data_coverage`는 테이블별 기간과 함께 수집이 비어 있는 구간(2026-11-22 07:00 ~ 11-26 11:31 UTC)도 반환
-- 가격은 DB에 센트(cents) 단위 → 도구가 원 단위로 변환해 반환 (KR 가격 기준 확인 필요)
+- 가격은 DB에 원 × 100 단위(`*_price_cents`) → 도구가 원 단위로 변환해 반환 (KR 가격만, 1단계에서 확인: [evidence.md](evidence.md))
 
 ## 5. 에이전트 설계
 
