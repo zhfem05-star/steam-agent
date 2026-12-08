@@ -21,8 +21,9 @@ def test_tool_modules_discovered() -> None:
 async def test_tools_listed_with_descriptions() -> None:
     async with Client(create_server()) as client:
         tools = {t.name: t for t in (await client.list_tools()).tools}
-    # 1단계 확정 도구 5개 (design.md 4절). search_docs는 3단계에서 추가
+    # 1단계 확정 도구 5개 (design.md 4절) + 3단계 search_docs
     assert set(tools) == {
+        "search_docs",
         "get_data_coverage",
         "search_games",
         "get_price_history",
