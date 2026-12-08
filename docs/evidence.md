@@ -115,6 +115,15 @@ KR 가격 저장 단위 (2026-12-08, `agent_ro`로 `fact_price_intervals` 조회
 - 채점기 dry-run(가짜 runner): 25/25 채점 경로 정상, 예상 모델 호출 약 75회(추정)
 - 통합 테스트: `uv run pytest -q` 206 passed
 
+## 무효 실행 기록 (점수로 쓰지 않음)
+
+| 날짜 | run_id | 모델 | 상태 | 이유 |
+|---|---|---|---|---|
+| 2026-12-08 | `20261208T141420Z-fd59` | gemini-3.6-flash | **무효** | num-007부터 19건이 `429 RESOURCE_EXHAUSTED`. 무료 등급 하루 요청 한도 초과 (troubleshooting 24) |
+
+- 무료 한도 확인 (2026-12-08, 429 오류 본문): `gemini-3.6-flash` 무료 등급 `GenerateRequestsPerDayPerProjectPerModel-FreeTier` = **하루 20회** (모델별·프로젝트별)
+- 평가 1회 예상 모델 호출 약 75회(추정) → 무료 등급으로는 하루에 평가 1회도 불가
+
 ## 기타 기록
 
 - 개발 시작일: 2026-12-08 (첫 커밋 `b9010d0`)

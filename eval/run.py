@@ -534,6 +534,23 @@ def _error_record(case: dict[str, Any], prompt_version: str, exc: BaseException)
     }
 
 
+QUOTA_MARKERS = ("RESOURCE_EXHAUSTED", "429")
+
+
+def is_quota_error(error: str | None) -> bool:
+    """모델 요청 한도 초과(429 RESOURCE_EXHAUSTED) 오류인지."""
+    return bool(error) and any(m in error for m in QUOTA_MARKERS)
+
+
+class QuotaExhaustedError(RuntimeError):
+    """한도 초과로 평가를 중단했다. 이 실행의 점수는 쓰지 않는다 (troubleshooting 24)."""
+
+    def __init__(self, case_id: str, results: list[dict[str, Any]]) -> None:
+        super().__init__(f"모델 요청 한도 초과로 {case_id}에서 중단")
+        self.case_id = case_id
+        self.results = results
+
+
 async def run_eval(
     cases: list[dict[str, Any]],
     runner: Runner,
@@ -567,6 +584,10 @@ async def run_eval(
             trace = {**trace, "run_id": run_id, "case_id": case["id"]}
             with trace_path.open("a", encoding="utf-8") as f:
                 f.write(json.dumps(trace, ensure_ascii=False) + "\n")
+            if is_quota_error(trace.get("error")):
+                # 한도 초과 뒤 케이스는 모두 같은 오류로 실패해 점수를 오염시킨다 → 실행 중단
+                log(f"[{idx}/{len(cases)}] {case['id']:<10} 중단: 모델 요청 한도 초과 (429)")
+                raise QuotaExhaustedError(case["id"], results)
         grade = grade_case(case, trace)
         trace = trace or {}
         results.append(
@@ -698,17 +719,27 @@ def main(argv: list[str] | None = None, *, runner: Runner | None = None) -> int:
     run_id = new_run_id(started) + ("-dry" if args.dry_run else "")
     trace_path = args.traces_dir / f"{run_id}.jsonl"
     t0 = time.perf_counter()
-    results = asyncio.run(
-        run_eval(
-            cases,
-            runner,
-            run_id=run_id,
-            trace_path=trace_path,
-            prompt_version=args.prompt_version,
-            sleep=args.sleep,
+    aborted_at: str | None = None
+    try:
+        results = asyncio.run(
+            run_eval(
+                cases,
+                runner,
+                run_id=run_id,
+                trace_path=trace_path,
+                prompt_version=args.prompt_version,
+                sleep=args.sleep,
+            )
         )
-    )
+    except QuotaExhaustedError as exc:
+        aborted_at = exc.case_id
+        results = exc.results
     wall_s = time.perf_counter() - t0
+    if aborted_at is not None:
+        print()
+        print(f"중단: {aborted_at}에서 모델 요청 한도 초과. 이 실행은 무효 (점수 기록 금지).")
+        print(f"트레이스: {trace_path}")
+        return 2
 
     # runner 예외로 하네스가 만든 레코드의 model은 환경 변수 추정값이므로 정상 레코드를 우선
     models = sorted({r["model"] for r in results if r.get("model") and not r.get("error")})

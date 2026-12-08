@@ -486,3 +486,30 @@ def test_only_and_limit(cases_file: Path, tmp_path: Path, capsys) -> None:
 def test_bad_set_path(tmp_path: Path, capsys) -> None:
     assert ev.main(["--set", str(tmp_path / "none.yaml"), "--dry-run"]) == 1
     assert "케이스 로드 실패" in capsys.readouterr().err
+
+
+def test_quota_error_aborts_run(tmp_path) -> None:
+    """429 한도 초과가 나오면 남은 케이스를 실행하지 않고 중단한다."""
+    import asyncio
+
+    calls: list[str] = []
+
+    async def quota_runner(question: str, **kwargs):
+        calls.append(kwargs["case_id"])
+        return {
+            "question": question,
+            "tool_calls": [],
+            "answer": "",
+            "error": "RuntimeError: model error RESOURCE_EXHAUSTED: 429",
+        }
+
+    cases = [
+        {"id": "a", "type": "refusal", "question": "q1", "expect": "refuse"},
+        {"id": "b", "type": "refusal", "question": "q2", "expect": "refuse"},
+    ]
+    with pytest.raises(ev.QuotaExhaustedError) as exc:
+        asyncio.run(ev.run_eval(cases, quota_runner, run_id="t", trace_path=tmp_path / "t.jsonl"))
+    assert exc.value.case_id == "a"
+    assert calls == ["a"]
+    assert ev.is_quota_error("429 RESOURCE_EXHAUSTED")
+    assert not ev.is_quota_error(None)
