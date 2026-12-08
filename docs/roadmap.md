@@ -16,6 +16,39 @@
 | 6 | (선택) Cloud Run 배포 | 1~2일 | 대기 |
 | 7 | (선택) 멀티 에이전트 A2A | 1~2일 | 대기 |
 
+## 다음에 할 것 (2026-12-09 작업 중단 시점)
+
+### 바로 다음: 4단계 시작 전 사용자 확인
+4단계 계획을 제안했고 **사용자 승인 대기 중**이다. 특히 테스트 세트 v2를 새로 만드는 것은 평가 기준을 하나 더 두는 결정이라 확인 후 진행.
+
+배경: 수동 검토 기준 에이전트 오답이 0건이다(baseline 22/25, 3단계 31/35의 실패는 모두 채점기 오탐, [evidence.md](evidence.md)·[troubleshooting.md](troubleshooting.md) 25). v1 세트로는 개선 효과를 보여 주기 어렵다.
+
+제안한 순서
+1. **채점기 v2**: 오탐 4건 수정 — 날짜형 정답은 ISO 문자열 비교(num-004), 도구 결과에 있는 수치·app_id는 근거 있음으로 인정(ref-002·005), 거절 판정 보강(ref-003, 애매한 것만 LLM 채점 표시 검토). 기존 트레이스(`traces/20261208T143755Z-75ac.jsonl`, `traces/20261208T145412Z-2356.jsonl`)를 **모델 호출 없이 재채점**해 v1 채점기 점수와 나란히 기록
+2. **테스트 세트 v2** (`eval/cases_v2.yaml`, 30~40문항): 애매한 게임 이름, 여러 게임 비교, 가격·리뷰·동접자 혼합, 문서+데이터 동시 사용, 함정(관측 사이 값). 복수 정답 경로 허용(doc-010 교훈). v1은 수정 금지
+3. v2 baseline → 실패 유형 분류(도구 선택 / 인자 / 해석 / 환각 / 검색) → **한 번에 한 가지 수정 → 재평가 → 기록, 최소 3회**
+4. 거절 확인, 지연·토큰 점검 (질문마다 MCP 서버를 새로 띄우는 비용, troubleshooting 18)
+- 예상 비용: 평가 1회 약 0.5달러, 4단계 합계 약 2~3달러 (**추정**)
+
+### 다시 시작할 때 확인할 것
+- 컨테이너: `docker start analytics-postgres` (분석 DB 스냅샷, 5434), `docker compose --env-file .env up -d docs-db` (문서 DB, 5436). Docker Desktop이 켜져 있어야 함
+- 평가 모델은 `STEAM_AGENT_MODEL=gemini-3.6-flash` 고정 (baseline과 같은 모델끼리만 비교). `gemini-3.8-flash`는 2026-12-08에 503 혼잡 (troubleshooting 17)
+- 프롬프트: v1 = baseline(도구 5개), v2 = v1 + 문서 검색(도구 6개). 4단계 수정은 v3부터
+- 결제 연결됨(유료 등급). 대량 실행 전 사용자 확인 규칙은 그대로
+- 전체 점검: `uv run ruff check . && uv run ruff format --check . && uv run pytest -q` (2026-12-08 기준 271 passed)
+
+### 남은 미해결 항목
+- [troubleshooting.md](troubleshooting.md): 13 (`claude -p` JSON 파싱), 14 (콘솔 한국어 로그 깨짐), 18 (MCP 기동 시간이 지연에 섞임), 25 (채점기 오탐)
+- 문서 DB 검색용 읽기 전용 role 미생성 (지금은 소유자 계정 + 읽기 전용 세션)
+- `search_docs` 유사도 하한 0.60은 표본 10개 기준 — v2 세트 결과로 재검토
+- **GitHub push 안 함**: `origin` 연결만 됨, 로컬 `main` 커밋만 있음. push 전 비밀 값·개인정보 점검 필요 (5단계 또는 사용자 요청 시)
+
+### 멀티 에이전트 운영 메모 (herdr)
+- 오케스트레이터가 단계마다 `herdr worktree create`로 브랜치·워크스페이스를 만들고 `herdr agent start`로 Claude를 띄움. 병합 후 worktree·브랜치 정리
+- 병렬 작업 전에 계약 문서(`docs/notes/stage*-contracts.md`)부터 커밋. **통합 지점(누가 연결하나)**도 계약에 넣기 (troubleshooting 30)
+- 지시는 파일로 전달하고, `agent start` 직후 바로 보내지 말 것. 보낸 뒤 `working` 전환 확인 (troubleshooting 16)
+- 보고 전문은 파일로 저장하게 함 (troubleshooting 23)
+
 ---
 
 ## 0단계. 환경·데이터 확인
