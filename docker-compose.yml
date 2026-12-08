@@ -1,0 +1,31 @@
+# 에이전트 전용 문서 검색 DB (PostgreSQL + pgvector). 분석 DB(steam_analysis)와 별개.
+#
+# 비밀번호는 .env의 DOCS_DB_PASSWORD에서 읽는다 (DOCS_DB_URL과 같은 값, scripts/setup_docs_db.sh가 생성).
+#   메인 체크아웃: docker compose up -d docs-db
+#   worktree:      docker compose --env-file E:/side_project/steam-agent/.env up -d docs-db
+# 프로젝트 이름을 고정해 worktree에서 띄워도 같은 컨테이너·볼륨을 쓴다.
+name: steam-agent
+
+services:
+  docs-db:
+    # 1.0.0은 2026-12-08 공개 직후라 한 달 쓰인 0.8.x 고정 태그 사용
+    image: pgvector/pgvector:0.8.7-pg18-trixie
+    container_name: steam-agent-docs-db
+    environment:
+      POSTGRES_USER: docs
+      POSTGRES_DB: steam_docs
+      POSTGRES_PASSWORD: ${DOCS_DB_PASSWORD:?DOCS_DB_PASSWORD가 .env에 없습니다}
+    ports:
+      - "127.0.0.1:5436:5432"
+    volumes:
+      # pg18 이미지는 PGDATA가 /var/lib/postgresql/<버전>/docker 이므로 상위 디렉터리를 마운트
+      - docs-db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U docs -d steam_docs"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  docs-db-data:
