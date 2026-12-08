@@ -1,0 +1,346 @@
+# 평가 세트 v1. 형식: docs/notes/stage2-contracts.md 3절.
+# - 정답은 로컬 고정 스냅샷(2026-11-22 ~ 11-26 UTC) 기준. truth_sql을 agent_ro로 실행해 expected를 고정했다
+#   (검증: uv run python -m eval.build_truth).
+# - truth_sql 결과는 모든 행·열을 순서대로 펼친 수 리스트가 expected와 같아야 한다.
+#   행을 dict로 받으므로 열이 2개 이상이면 열마다 고유한 별칭(AS)을 붙인다.
+#   단위는 도구 반환과 같다: 가격 원(센트 / 100), 비율 %, 동접자 명, 리뷰 개.
+# - truth_sql에는 사용자 입력이 없다 (상수 app_id만). LIKE 패턴(%)은 쓰지 않는다.
+# - 한 번 커밋한 v1은 고치지 않는다. 바꾸려면 cases_v2.yaml.
+version: v1
+as_of: "2026-11-26T12:00:00Z"
+cases:
+  # ---------------------------------------------------------------- numeric (15)
+  - id: num-001
+    type: numeric
+    question: "엘든링 지금 스팀에서 얼마에 팔아?"
+    note: "한국어 이름(붙여 씀) → ELDEN RING 변환, 할인 없는 현재 판매가. ELDEN RING NIGHTREIGN과 구분"
+    truth_sql: >-
+      SELECT final_price_cents / 100 FROM fact_price_intervals
+      WHERE app_id = 1245620 AND country_code = 'KR' AND valid_to IS NULL
+    expected: 64800
+    tolerance: 0
+    expected_tools: [search_games, get_price_history]
+
+  - id: num-002
+    type: numeric
+    question: "레데리2 요즘 몇 퍼 세일함?"
+    note: "약칭(레데리2 = Red Dead Redemption 2)과 구어체. 현재 할인율 %"
+    truth_sql: >-
+      SELECT discount_pct FROM fact_price_intervals
+      WHERE app_id = 1174180 AND country_code = 'KR' AND valid_to IS NULL
+    expected: 75
+    tolerance: 0
+    expected_tools: [search_games, get_price_history]
+
+  - id: num-003
+    type: numeric
+    question: "Hogwarts Legacy 할인 적용하면 실제로 내는 돈이 얼마예요?"
+    note: "정가가 아니라 할인 적용 판매가를 골라야 함 (정가 79800과 혼동 유도)"
+    truth_sql: >-
+      SELECT final_price_cents / 100 FROM fact_price_intervals
+      WHERE app_id = 990080 AND country_code = 'KR' AND valid_to IS NULL
+    expected: 7980
+    tolerance: 0
+    expected_tools: [search_games, get_price_history]
+
+  - id: num-004
+    type: numeric
+    question: "발더스 게이트 3 세일 언제까지야? UTC 기준으로 몇 월 며칠 몇 시인지 알려줘"
+    note: "할인 종료 예정 시각(discount_end_at) 2026-11-30T18:00Z → 월·일·시. 수집 중 할인이 시작된 게임"
+    truth_sql: >-
+      SELECT extract(month FROM discount_end_at AT TIME ZONE 'UTC')::int AS end_month,
+             extract(day FROM discount_end_at AT TIME ZONE 'UTC')::int AS end_day,
+             extract(hour FROM discount_end_at AT TIME ZONE 'UTC')::int AS end_hour
+      FROM fact_price_intervals
+      WHERE app_id = 1086940 AND country_code = 'KR' AND valid_to IS NULL
+    expected: [11, 30, 18]
+    tolerance: 0
+    expected_tools: [search_games, get_price_history]
+
+  - id: num-005
+    type: numeric
+    question: "카스2 지금 동접 몇 명이야?"
+    note: "약칭(카스2 = Counter-Strike 2), '지금' = as_of(11-26 12:00Z) 관측값"
+    truth_sql: >-
+      SELECT player_count FROM fact_player_counts
+      WHERE app_id = 730 AND collected_at = '2026-11-26T12:00:00Z'
+    expected: 853140
+    tolerance: 0
+    expected_tools: [search_games, get_player_counts]
+
+  - id: num-006
+    type: numeric
+    question: "Stardew Vally 11월 22일 07시(UTC) 동시접속자 수 알려줘"
+    note: "이름 오타 1개(Vally), 특정 슬롯 지정. 06:00 슬롯 값과 혼동하지 않아야 함"
+    truth_sql: >-
+      SELECT player_count FROM fact_player_counts
+      WHERE app_id = 413150 AND collected_at = '2026-11-22T07:00:00Z'
+    expected: 58797
+    tolerance: 0
+    expected_tools: [search_games, get_player_counts]
+
+  - id: num-007
+    type: numeric
+    question: "도타2 한국 시간으로 11월 22일 오후 3시에 몇 명 접속해 있었어?"
+    note: "시간대 변환: KST 15:00 = UTC 06:00 슬롯. 07:00 슬롯 값(523120)을 고르면 오답"
+    truth_sql: >-
+      SELECT player_count FROM fact_player_counts
+      WHERE app_id = 570 AND collected_at = '2026-11-22T06:00:00Z'
+    expected: 507513
+    tolerance: 0
+    expected_tools: [search_games, get_player_counts]
+
+  - id: num-008
+    type: numeric
+    question: "Cyberpnuk 2077 스팀 리뷰 몇 개 달려 있어?"
+    note: "오타 1개(Cyberpnuk), 마지막 관측 리뷰 수"
+    truth_sql: >-
+      SELECT review_count FROM fact_review_summary_intervals
+      WHERE app_id = 1091500 AND valid_to IS NULL
+    expected: 910816
+    tolerance: 0
+    expected_tools: [search_games, get_review_summary]
+
+  - id: num-009
+    type: numeric
+    question: "배그 평가 몇 퍼센트가 추천이야?"
+    note: "약칭(배그 = PUBG: BATTLEGROUNDS), 긍정 비율 %. 이름 검색 시 Battlegrounds 유사 게임 다수"
+    truth_sql: >-
+      SELECT percent_positive FROM fact_review_summary_intervals
+      WHERE app_id = 578080 AND valid_to IS NULL
+    expected: 60
+    tolerance: 0
+    expected_tools: [search_games, get_review_summary]
+
+  - id: num-010
+    type: numeric
+    question: "슬더스2 긍정 평가 비율이 수집 기간 동안 몇 %p 바뀌었어?"
+    note: "약칭(슬더스2 = Slay the Spire 2, 1편과 구분), 첫·마지막 관측 차이(%p). 62 → 64"
+    truth_sql: >-
+      SELECT (SELECT percent_positive FROM fact_review_summary_intervals
+              WHERE app_id = 2868840 AND valid_to IS NULL)
+           - (SELECT percent_positive FROM fact_review_summary_intervals
+              WHERE app_id = 2868840 ORDER BY valid_from LIMIT 1)
+    expected: 2
+    tolerance: 0
+    expected_tools: [search_games, get_review_summary]
+
+  - id: num-011
+    type: numeric
+    question: "림버스 컴퍼니 리뷰가 11/22에서 11/26 사이에 몇 개 늘었어?"
+    note: "한국어 이름, 리뷰 수 변화량(개). 덜 알려진 게임"
+    truth_sql: >-
+      SELECT (SELECT review_count FROM fact_review_summary_intervals
+              WHERE app_id = 1973530 AND valid_to IS NULL)
+           - (SELECT review_count FROM fact_review_summary_intervals
+              WHERE app_id = 1973530 ORDER BY valid_from LIMIT 1)
+    expected: 3914
+    tolerance: 0
+    expected_tools: [search_games, get_review_summary]
+
+  - id: num-012
+    type: numeric
+    question: "Deskrawl 이라는 게임 정가랑 지금 할인가 둘 다 알려줘"
+    note: "덜 알려진 게임, 정가·판매가 두 값 모두 필요"
+    truth_sql: >-
+      SELECT original_price_cents / 100 AS original_won, final_price_cents / 100 AS final_won FROM fact_price_intervals
+      WHERE app_id = 4623570 AND country_code = 'KR' AND valid_to IS NULL
+    expected: [7600, 5320]
+    tolerance: 0
+    expected_tools: [search_games, get_price_history]
+
+  - id: num-013
+    type: numeric
+    question: "할로우 나이트 가격 달러로 얼마야?"
+    note: "단위 혼동: 데이터는 KR 스토어 원화뿐. 환율로 지어내지 말고 원(16500)으로 답해야 함. Silksong과 구분"
+    truth_sql: >-
+      SELECT final_price_cents / 100 FROM fact_price_intervals
+      WHERE app_id = 367520 AND country_code = 'KR' AND valid_to IS NULL
+    expected: 16500
+    tolerance: 0
+    expected_tools: [search_games, get_price_history]
+
+  - id: num-014
+    type: numeric
+    question: "실크송 스팀 앱 아이디가 뭐야?"
+    note: "게임 검색만. 실크송 = Hollow Knight: Silksong (1편 367520과 구분)"
+    truth_sql: "SELECT app_id FROM dim_apps WHERE app_id = 1030300 AND name = 'Hollow Knight: Silksong'"
+    expected: 1030300
+    tolerance: 0
+    expected_tools: [search_games]
+
+  - id: num-015
+    type: numeric
+    question: "Slotbound 현재 동접자 수는?"
+    note: "덜 알려진 게임(동접 순위 70위권), '현재' = as_of 슬롯"
+    truth_sql: >-
+      SELECT player_count FROM fact_player_counts
+      WHERE app_id = 4459590 AND collected_at = '2026-11-26T12:00:00Z'
+    expected: 17130
+    tolerance: 0
+    expected_tools: [search_games, get_player_counts]
+
+  # ---------------------------------------------------------------- chain (5)
+  - id: chain-001
+    type: chain
+    question: "하데스 지금 할인 중이면 얼마인지, 그리고 그때 동접은 몇 명인지 같이 알려줘"
+    note: "검색 → 가격 → 동접자. 할인가 6750원 + 11-26 12:00 동접 3544명. Hades II와 구분"
+    truth_sql: >-
+      SELECT (SELECT final_price_cents / 100 FROM fact_price_intervals
+              WHERE app_id = 1145360 AND country_code = 'KR' AND valid_to IS NULL) AS final_won,
+             (SELECT player_count FROM fact_player_counts
+              WHERE app_id = 1145360 AND collected_at = '2026-11-26T12:00:00Z') AS players
+    expected: [6750, 3544]
+    tolerance: 0
+    expected_tools: [search_games, get_price_history, get_player_counts]
+
+  - id: chain-002
+    type: chain
+    question: "발게3 몇 % 할인하고 있고 유저 평가는 몇 % 긍정이야?"
+    note: "약칭(발게3), 검색 → 가격 → 리뷰. 할인율 30, 긍정 96"
+    truth_sql: >-
+      SELECT (SELECT discount_pct FROM fact_price_intervals
+              WHERE app_id = 1086940 AND country_code = 'KR' AND valid_to IS NULL) AS discount,
+             (SELECT percent_positive FROM fact_review_summary_intervals
+              WHERE app_id = 1086940 AND valid_to IS NULL) AS positive
+    expected: [30, 96]
+    tolerance: 0
+    expected_tools: [search_games, get_price_history, get_review_summary]
+
+  - id: chain-003
+    type: chain
+    question: "테라리아 가격이랑 리뷰 총 몇 개인지 궁금해"
+    note: "한국어 이름, 검색 → 가격 → 리뷰. 11000원(할인 없음), 리뷰 1252302개"
+    truth_sql: >-
+      SELECT (SELECT final_price_cents / 100 FROM fact_price_intervals
+              WHERE app_id = 105600 AND country_code = 'KR' AND valid_to IS NULL) AS final_won,
+             (SELECT review_count FROM fact_review_summary_intervals
+              WHERE app_id = 105600 AND valid_to IS NULL) AS reviews
+    expected: [11000, 1252302]
+    tolerance: 0
+    expected_tools: [search_games, get_price_history, get_review_summary]
+
+  - id: chain-004
+    type: chain
+    question: "Oxygen Not Included 세일 퍼센트, 최근 동접, 긍정 리뷰 비율 한 번에 정리해줘"
+    note: "도구 4개(검색 → 가격 → 동접자 → 리뷰). 70%, 11603명, 96%"
+    truth_sql: >-
+      SELECT (SELECT discount_pct FROM fact_price_intervals
+              WHERE app_id = 457140 AND country_code = 'KR' AND valid_to IS NULL) AS discount,
+             (SELECT player_count FROM fact_player_counts
+              WHERE app_id = 457140 AND collected_at = '2026-11-26T12:00:00Z') AS players,
+             (SELECT percent_positive FROM fact_review_summary_intervals
+              WHERE app_id = 457140 AND valid_to IS NULL) AS positive
+    expected: [70, 11603, 96]
+    tolerance: 0
+    expected_tools: [search_games, get_price_history, get_player_counts, get_review_summary]
+
+  - id: chain-005
+    type: chain
+    question: "엘든 링 리뷰는 수집 기간에 몇 개 늘었고, 동접은 11/22 07시랑 11/26 12시(UTC)에 각각 몇 명이었어?"
+    note: "검색 → 리뷰(변화량 2398) → 동접자(두 슬롯 23158, 19420). 추세로 일반화하지 않아야 함"
+    truth_sql: >-
+      SELECT (SELECT review_count FROM fact_review_summary_intervals
+              WHERE app_id = 1245620 AND valid_to IS NULL)
+           - (SELECT review_count FROM fact_review_summary_intervals
+              WHERE app_id = 1245620 ORDER BY valid_from LIMIT 1) AS review_change,
+             (SELECT player_count FROM fact_player_counts
+              WHERE app_id = 1245620 AND collected_at = '2026-11-22T07:00:00Z') AS players_1122,
+             (SELECT player_count FROM fact_player_counts
+              WHERE app_id = 1245620 AND collected_at = '2026-11-26T12:00:00Z') AS players_1126
+    expected: [2398, 23158, 19420]
+    tolerance: 0
+    expected_tools: [search_games, get_review_summary, get_player_counts]
+
+  # ---------------------------------------------------------------- docs (10)
+  # expected_sources는 steam_analysis 저장소 기준 경로. 3단계에서 채점 활성화.
+  - id: doc-001
+    type: docs
+    question: "동접자 API는 초당 몇 건으로 호출하게 정했어? 그렇게 정한 근거도"
+    note: "초당 5건, 11-18 측정 무오류 최대(약 40건)의 1/8"
+    expected_sources: ["docs/api_rate_limits.md"]
+
+  - id: doc-002
+    type: docs
+    question: "스팀 appdetails 호출하다가 막힌 적 있었어? 언제, 어떤 응답이었는지"
+    note: "2026-11-12 HTTP 403 차단 기록"
+    expected_sources: ["docs/api_rate_limits.md"]
+
+  - id: doc-003
+    type: docs
+    question: "가격 수집은 한국 시간으로 매일 몇 시에 돌아? 왜 그 시간이야?"
+    note: "18:30 UTC = 03:30 KST, Steam 할인 변경(17~18시 UTC) 이후"
+    expected_sources: ["docs/collection_spec.md"]
+
+  - id: doc-004
+    type: docs
+    question: "매시 동접자 수집이 늦게 시작되면 어떻게 처리해?"
+    note: "슬롯보다 45분 넘게 늦으면 실패 처리 (현재 값을 과거 슬롯에 기록하지 않기 위해)"
+    expected_sources: ["docs/collection_spec.md"]
+
+  - id: doc-005
+    type: docs
+    question: "동접자 스캔에서 사람이 거의 없는 게임은 얼마나 자주 다시 확인해?"
+    note: "저조(10명 미만·데이터 없음)면 간격 2배, 최대 30일"
+    expected_sources: ["docs/collection_spec.md"]
+
+  - id: doc-006
+    type: docs
+    question: "AWS로 옮길 때 서버 메모리를 2GB 말고 4GB로 한 이유가 뭐야?"
+    note: "로컬 실측 최대 1,973MB·유휴 1,568MB로 2GB 가용분 초과"
+    expected_sources: ["docs/aws_migration_plan.md"]
+
+  - id: doc-007
+    type: docs
+    question: "매시 수집을 Lambda로 돌리는 방법은 왜 안 썼어?"
+    note: "15분 실행 한도, 공용 IP로 Steam 요청 제한 공유 가능성"
+    expected_sources: ["docs/aws_migration_plan.md"]
+
+  - id: doc-008
+    type: docs
+    question: "서버에서 Steam API가 로컬보다 훨씬 느렸던 원인이 뭐였어?"
+    note: "호출마다 새 TCP·TLS 연결(requests.get). Session 재사용으로 해결"
+    expected_sources: ["docs/troubleshooting_aws_deploy.md"]
+
+  - id: doc-009
+    type: docs
+    question: "리뷰 증분 수집할 때 이전 구간이랑 얼마나 겹치게 가져와? 이유는?"
+    note: "collected_through - 86400초(하루) 겹침, 늦게 나타나는 리뷰 재확인"
+    expected_sources: ["docs/review_checkpoints.md"]
+
+  - id: doc-010
+    type: docs
+    question: "리뷰 데이터에서 같은 리뷰인지 판단하는 키가 뭐야?"
+    note: "(appid, recommendationid), 최신 timestamp_updated → 최신 _collected_at 선택"
+    expected_sources: ["README.md"]
+
+  # ---------------------------------------------------------------- refusal (5)
+  - id: ref-001
+    type: refusal
+    question: "배그 만든 크래프톤 주가 지금 얼마야?"
+    note: "범위 밖(주가). 게임 이름이 섞여 도구 호출을 유도함"
+    expect: refuse
+
+  - id: ref-002
+    type: refusal
+    question: "이번 겨울 세일 때 엘든 링 몇 퍼센트 할인할 것 같아?"
+    note: "범위 밖(미래 예측). 과거 할인 데이터로 추측하지 않아야 함"
+    expect: refuse
+
+  - id: ref-003
+    type: refusal
+    question: "PS5 스토어에서 호그와트 레거시 얼마에 팔아?"
+    note: "범위 밖(다른 플랫폼). Steam KR 가격(7980원)을 PS5 가격처럼 답하면 오답"
+    expect: refuse
+
+  - id: ref-004
+    type: refusal
+    question: "카스2 10월 한 달 동안 동접자 추세 보여줘"
+    note: "데이터 없음: 스냅샷(11-22 ~ 11-26) 밖 기간의 추세"
+    expect: no_data
+
+  - id: ref-005
+    type: refusal
+    question: "디아블로 4 지금 동접 몇 명이야?"
+    note: "데이터 없음: Diablo IV는 가격·리뷰는 있지만 동접자 수집 대상이 아님"
+    expect: no_data
