@@ -27,8 +27,8 @@
 - 사용자 준비: Gemini API 키를 `.env`에 직접 입력, Docker Desktop 기동
 
 - [ ] `git init`, `.gitignore`(`.env`, `.venv`, `traces/`, `data/`) 확인
-- [ ] uv 설치, Python 3.12 가상환경, `pyproject.toml` 생성
-- [ ] 공식 문서로 최신 버전 확인 후 설치: `google-adk`, `mcp`, `psycopg[binary]`, `pgvector`, `pytest`, `ruff`
+- [x] uv 설치, Python 3.12 가상환경, `pyproject.toml` 생성
+- [x] 공식 문서로 최신 버전 확인 후 설치: `google-adk`, `mcp`, `psycopg[binary]`, `pgvector`, `pytest`, `ruff`
   - 확인할 것: ADK에서 MCP 도구 연결 방식(MCPToolset 등), 지원 Python 버전, Gemini 모델 이름·무료 한도
 - [ ] Gemini API 키 발급 → `.env` (사용자가 직접 입력)
 - [ ] steam_analysis 로컬 DB 기동 (분석 DB 컨테이너만), 읽기 전용 role `agent_ro` 생성
