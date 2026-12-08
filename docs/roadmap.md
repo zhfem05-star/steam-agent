@@ -1,0 +1,109 @@
+# 개발 로드맵
+
+각 단계는 **완료 기준**을 모두 만족해야 다음 단계로 넘어간다. 단계가 끝나면 아래 진행 현황과 [evidence.md](evidence.md)를 갱신한다.
+일정은 하루 작업량 기준 추정. MVP(0~5단계) 약 5일, 선택 단계 별도.
+
+## 진행 현황
+
+| 단계 | 내용 | 예상 | 상태 |
+|---|---|---|---|
+| 0 | 환경·데이터 확인 | 0.5일 | 대기 |
+| 1 | MCP 서버 (데이터 도구) | 1일 | 대기 |
+| 2 | 에이전트 + 평가 하네스 + 기준 점수 | 1일 | 대기 |
+| 3 | 문서 RAG (`search_docs`) | 1일 | 대기 |
+| 4 | 개선 루프 | 1일 | 대기 |
+| 5 | 시연·문서 정리 → **포트폴리오 반영** | 0.5일 | 대기 |
+| 6 | (선택) Cloud Run 배포 | 1~2일 | 대기 |
+| 7 | (선택) 멀티 에이전트 A2A | 1~2일 | 대기 |
+
+---
+
+## 0단계. 환경·데이터 확인
+
+사전 정보 (2026-12-08 확인)
+- 로컬 분석 DB: steam_analysis `docker-compose-local.yml`의 `analytics-postgres` 서비스, 호스트 포트 `127.0.0.1:5434`. **이 서비스만** 기동 (Airflow는 띄우지 않음, 정기 수집은 AWS 서버가 담당)
+- 복제본(5435)은 원본 기동이 필요해 쓰지 않음. 원본에 `agent_ro`로 접속
+- steam_analysis `.env`는 읽지 않음. `agent_ro` 생성은 컨테이너 안 관리자 계정(`docker exec`, 컨테이너 환경 변수 사용)으로, 비밀번호는 생성 후 출력하지 않고 이 프로젝트 `.env`에 기록 (사용자가 다른 방식을 지정하면 그에 따름)
+- 사용자 준비: Gemini API 키를 `.env`에 직접 입력, Docker Desktop 기동
+
+- [ ] `git init`, `.gitignore`(`.env`, `.venv`, `traces/`, `data/`) 확인
+- [ ] uv 설치, Python 3.12 가상환경, `pyproject.toml` 생성
+- [ ] 공식 문서로 최신 버전 확인 후 설치: `google-adk`, `mcp`, `psycopg[binary]`, `pgvector`, `pytest`, `ruff`
+  - 확인할 것: ADK에서 MCP 도구 연결 방식(MCPToolset 등), 지원 Python 버전, Gemini 모델 이름·무료 한도
+- [ ] Gemini API 키 발급 → `.env` (사용자가 직접 입력)
+- [ ] steam_analysis 로컬 DB 기동 (분석 DB 컨테이너만), 읽기 전용 role `agent_ro` 생성
+  - `GRANT SELECT` 대상 테이블만, `ALTER ROLE agent_ro SET statement_timeout = '5s'`
+- [ ] **데이터 범위 확인**: 테이블별 건수·최소/최대 시각 → [evidence.md](evidence.md) 기록
+  - `dim_apps`, `fact_price_intervals`, `fact_review_summary_intervals`, `fact_player_counts`, `player_watchlist`, 마트 테이블
+- [ ] 확인 결과로 [design.md](design.md) 4절 도구 목록 확정 (데이터 없는 도구는 제외)
+
+**완료 기준**: `agent_ro`로 접속해 SELECT 성공·INSERT 거부 확인, 데이터 범위 표 기록, 도구 목록 확정
+
+## 1단계. MCP 서버
+
+- [ ] `src/steam_mcp/` FastMCP 서버, stdio와 streamable HTTP 둘 다 실행 가능
+- [ ] 도구 구현: `get_data_coverage`, `search_games`, `get_price_history`, `get_player_trend`, `compare_discount_periods`, `get_review_summary`
+- [ ] 공통: 파라미터 바인딩, 인자 검증(기간 상한·limit), 구조화된 오류(`no_data`, `invalid_argument`, `out_of_coverage`), 가격 원 단위 변환
+- [ ] 도구 설명(docstring) 작성: 언제 쓰는지 · 인자 형식 · 반환 단위
+- [ ] pytest: 도구별 정상·경계·오류 케이스 (테스트용 소형 DB 또는 트랜잭션 롤백)
+- [ ] MCP Inspector로 도구 목록·호출 확인
+- [ ] Claude Code `.mcp.json`에 등록해 실제 호출 확인 (같은 서버를 다른 클라이언트에서도 쓰는 근거)
+
+**완료 기준**: 테스트 통과, Inspector·Claude Code 양쪽에서 도구 호출 성공, 도구 표를 README에 정리
+
+## 2단계. 에이전트 + 평가 하네스
+
+- [ ] `src/steam_agent/` ADK `LlmAgent` + MCP 도구 연결, 시스템 프롬프트 v1 (`prompts/system_v1.md`)
+- [ ] 트레이스 기록: 질문·도구 호출(이름·인자·결과 크기·지연)·최종 답변·토큰 → `traces/*.jsonl`
+- [ ] `adk web`과 CLI에서 대화 확인
+- [ ] [evaluation.md](evaluation.md) 테스트 세트 v1 작성 (문서 질문 10개는 3단계에서 채점 활성화)
+  - 수치 정답은 `truth_sql` 실행으로 고정
+- [ ] `eval/run.py` 규칙 채점 + 요약 출력
+- [ ] **기준 점수(baseline) 기록** → evidence.md
+
+**완료 기준**: 평가 1회 전체 실행, 기준 점수와 실패 케이스 목록 기록. 이 단계에서는 점수를 올리려고 프롬프트를 고치지 않는다
+
+## 3단계. 문서 RAG
+
+- [ ] 문서 DB(pgvector) 컨테이너 `docker-compose.yml`
+- [ ] 적재 스크립트 `scripts/ingest_docs.py`: steam_analysis `docs/*.md`·README → 제목 단위 분할 → 임베딩 → `doc_chunks` (커밋 SHA 기록)
+- [ ] `search_docs` 도구 추가 (k 상한, 유사도 하한, 출처 반환)
+- [ ] 검색만 따로 평가: 문서 질문 10개 hit@1·hit@3
+- [ ] 분할 방식 비교 1회 (제목 단위 vs 고정 길이) → 결과와 선택 이유 기록
+
+**완료 기준**: 문서 질문 채점 포함 전체 평가 재실행, hit@k와 분할 비교 결과 기록
+
+## 4단계. 개선 루프
+
+- [ ] 실패 케이스 유형 분류 (도구 선택 / 인자 / 해석 / 환각 / 검색)
+- [ ] 한 번에 한 가지씩 수정 → 같은 세트로 재평가 → 기록 (최소 3회)
+- [ ] 범위 밖·데이터 없음 질문 거절 확인
+- [ ] 지연·토큰 확인, 필요하면 도구 반환 크기 축소
+
+**완료 기준**: 개선 전후 점수, 수정 내역 3건 이상과 각각의 효과가 evidence.md에 있음
+
+## 5단계. 시연·정리 → 포트폴리오
+
+- [ ] README: 목적, 구조도, 도구 표, 실행 방법, 평가 결과, 한계
+- [ ] 시연 캡처: `adk web` 대화 + 도구 호출 트레이스 화면, 대표 질문 1건
+- [ ] GitHub 공개 레포로 push (비밀 값 없는지 확인 후, 사용자 승인)
+- [ ] ppt-agents `slides/companies/megazone.md` PART 02 채우기 (evidence.md 수치만 사용)
+
+**완료 기준**: 처음 보는 사람이 README만 보고 실행 가능, 포트폴리오 PART 02 점선 상자 0개
+
+## 6단계 (선택). Cloud Run 배포
+
+- [ ] 배포용 데모 DB 결정: 스냅샷 일부만 담은 소형 DB (비용·노출 범위 최소화)
+- [ ] 컨테이너 이미지, Secret Manager로 API 키 주입, 최소 권한 서비스 계정
+- [ ] 인증 없는 공개 금지 (IAP 또는 토큰), 예산 알림
+- [ ] 배포 후 평가 세트 일부 재실행
+
+**완료 기준**: 배포 URL에서 대표 질문 성공, 비용 상한 설정, 배포 절차 문서화
+
+## 7단계 (선택). 멀티 에이전트 A2A
+
+- [ ] 리포트 작성 에이전트 분리 (질의 결과 → 짧은 분석 리포트)
+- [ ] ADK A2A로 질의 에이전트 ↔ 리포트 에이전트 연결
+- [ ] 단일 에이전트 대비 장단점 기록
+
+**완료 기준**: A2A 호출 트레이스 1건, 비교 기록
