@@ -20,7 +20,7 @@
   truth_sql: "SELECT ... FROM fact_player_counts WHERE ..."   # 생성 시 실행해 값 고정
   expected: 812345
   tolerance: 0.01          # 상대 오차
-  expected_tools: [search_games, get_player_trend]
+  expected_tools: [search_games, get_player_counts]
 ```
 
 - 질문은 사람이 쓰듯 다양하게: 게임 이름 오타·약칭, 상대 날짜("지난주"는 기준일 명시), 단위 혼동

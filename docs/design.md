@@ -8,8 +8,9 @@ Steam 수집 파이프라인([steam_analysis](https://github.com/zhfem05-star/st
 
 | 사용자 질문 예 | 에이전트가 쓰는 도구 |
 |---|---|
-| "엘든 링 최근 할인 언제였고 몇 % 였어?" | `search_games` → `get_price_history` |
-| "그 할인 기간에 동접자 늘었어?" | `get_price_history` → `get_player_trend` |
+| "엘든 링 지금 할인 중이야? 몇 % 고 언제 끝나?" | `search_games` → `get_price_history` |
+| "그 게임 11-22 이후 리뷰 긍정 비율 바뀌었어?" | `search_games` → `get_review_summary` |
+| "최근 한 달 동접자 추이 알려줘" | `get_data_coverage` → 데이터 범위 밖이라 이유와 함께 거절 |
 | "가격은 왜 변경 구간만 저장해?" | `search_docs` (설계 문서 RAG) |
 | "내일 주가 알려줘" | 도구 없음 → 범위 밖이라 거절 |
 
@@ -35,7 +36,7 @@ Steam 수집 파이프라인([steam_analysis](https://github.com/zhfem05-star/st
 |---|---|---|---|
 | 에이전트 프레임워크 | **Google ADK (Python)** | 지원처 우대 항목(ADK·Gemini·Vertex)과 직접 연결. MCP 도구 연결·A2A 지원 | LangChain, 직접 구현 |
 | 모델 | **Gemini API** (Flash 계열) | ADK 기본 모델, 무료 구간으로 개발 가능 | LiteLLM으로 Claude 등 교체 가능하게 둠 |
-| 도구 서버 | **MCP Python SDK (FastMCP)** | 표준 프로토콜. 같은 서버를 Claude Code에서도 바로 사용 | ADK 내장 함수 도구 (MCP 경험이 안 남음) |
+| 도구 서버 | **MCP Python SDK (`MCPServer`, 1.x의 FastMCP)** | 표준 프로토콜. 같은 서버를 Claude Code에서도 바로 사용 | ADK 내장 함수 도구 (MCP 경험이 안 남음) |
 | 분석 데이터 | steam_analysis **로컬 분석 DB** (PostgreSQL, 읽기 전용 계정) | 2026-12-06부터 수집이 서버로 옮겨가 로컬 DB는 **고정 스냅샷** → 테스트 정답이 바뀌지 않음 | 서버 DB (Tailscale 경유, 값이 계속 바뀜) |
 | 문서 검색 | **pgvector** (에이전트 전용 PostgreSQL 컨테이너) | PG vector 사용 경험 있음, DB 하나로 관리 | Chroma, FAISS |
 | 임베딩 | Gemini 임베딩 모델 | 한국어 지원, 같은 API 키 | 로컬 multilingual 모델 |
@@ -55,7 +56,7 @@ Steam 수집 파이프라인([steam_analysis](https://github.com/zhfem05-star/st
    │  시스템 프롬프트: 역할·범위·답변 형식(수치+기간+출처)·거절 규칙
    │  Function Calling
    ▼
-MCP 서버 steam-mcp (FastMCP, stdio / streamable HTTP)
+MCP 서버 steam-mcp (MCPServer, stdio / streamable HTTP)
    ├─ 데이터 도구 ──────► 분석 DB (steam_analytics, 읽기 전용 role, statement_timeout)
    └─ search_docs ─────► 문서 DB (pgvector, steam_analysis/docs/*.md 조각)
    │
@@ -77,13 +78,17 @@ MCP 서버 steam-mcp (FastMCP, stdio / streamable HTTP)
 |---|---|---|---|---|
 | `get_data_coverage` | 없음 | 테이블별 기간·건수 | 전체 | 캐시 |
 | `search_games` | `query` (이름 일부), `limit≤10` | app_id·이름·목록 여부 | `dim_apps` | 결과 상한, ILIKE 이스케이프 |
-| `get_price_history` | `app_id`, `start`, `end` (≤ 365일) | 가격·할인 구간 목록 (원 단위) | `fact_price_intervals` | 기간 상한, 구간 수 상한 |
-| `get_player_trend` | `app_id`, `start`, `end` (≤ 90일), `granularity` (hour/day) | 기간 요약 + 집계 시계열 | `fact_player_counts` | 집계 반환, 행 상한 |
-| `compare_discount_periods` | `app_id`, `start`, `end` | 할인/비할인 기간 평균 동접자·차이 | 가격 구간 × 동접자 | 구간 정의를 도구 설명에 명시 |
-| `get_review_summary` | `app_id`, `start`, `end` | 리뷰 수·긍정 비율 구간 | `fact_review_summary_intervals` | 기간 상한 |
+| `get_price_history` | `app_id` | 가격·할인 구간 목록 (원 단위, 구간 경계 시각, 할인 종료 예정 시각) | `fact_price_intervals` | 구간 수 상한 |
+| `get_review_summary` | `app_id` | 관측 시점별 리뷰 수·긍정 비율과 변화량 | `fact_review_summary_intervals` | 구간 수 상한 |
+| `get_player_counts` | `app_id` | 관측 시점별 동접자 값 (집계 없음) | `fact_player_counts` | 행 상한, 수집 대상이 아니면 `no_data` |
 | `search_docs` | `query`, `k≤5` | 문서 조각 + 파일·제목 출처 + 유사도 | pgvector | k 상한, 유사도 하한 미만은 제외 |
 
-- 도구 목록은 0단계 데이터 확인 결과(어떤 테이블에 언제 데이터가 있는지)로 확정
+- **도구 목록 확정 (2026-12-08, 0단계 결과)**: 로컬 스냅샷은 2026-11-22 ~ 11-26, 가격·리뷰 관측 2회, 동접자 관측 3회·약 400개 게임뿐이다 ([evidence.md](evidence.md), [notes/stage0-data.md](notes/stage0-data.md)). 이 스냅샷으로 진행하기로 결정했다
+  - 제외: `get_player_trend`(기간 집계 시계열), `compare_discount_periods`(할인/비할인 평균 비교). 관측이 2~3회라 정답을 만들 수 없음. 더 긴 스냅샷을 확보하면 다시 검토
+  - 대체: `get_player_counts`(관측값 그대로)
+  - 기간 인자(`start`·`end`)는 두지 않는다. 데이터 범위가 4일이라 의미가 없고, 기간·추세 질문은 `get_data_coverage`로 범위를 확인해 거절한다
+  - 구간 테이블은 변경이 관측된 시점만 안다. 바뀐 정확한 시각은 모르고 `(직전 관측, 다음 관측]` 사이라는 것만 도구 설명에 명시
+- `get_data_coverage`는 테이블별 기간과 함께 수집이 비어 있는 구간(2026-11-22 07:00 ~ 11-26 11:31 UTC)도 반환
 - 가격은 DB에 센트(cents) 단위 → 도구가 원 단위로 변환해 반환 (KR 가격 기준 확인 필요)
 
 ## 5. 에이전트 설계

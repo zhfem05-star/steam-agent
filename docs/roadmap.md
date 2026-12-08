@@ -7,8 +7,8 @@
 
 | 단계 | 내용 | 예상 | 상태 |
 |---|---|---|---|
-| 0 | 환경·데이터 확인 | 0.5일 | 대기 |
-| 1 | MCP 서버 (데이터 도구) | 1일 | 대기 |
+| 0 | 환경·데이터 확인 | 0.5일 | 완료 (2026-12-08) |
+| 1 | MCP 서버 (데이터 도구) | 1일 | 진행 중 |
 | 2 | 에이전트 + 평가 하네스 + 기준 점수 | 1일 | 대기 |
 | 3 | 문서 RAG (`search_docs`) | 1일 | 대기 |
 | 4 | 개선 루프 | 1일 | 대기 |
@@ -26,23 +26,26 @@
 - steam_analysis `.env`는 읽지 않음. `agent_ro` 생성은 컨테이너 안 관리자 계정(`docker exec`, 컨테이너 환경 변수 사용)으로, 비밀번호는 생성 후 출력하지 않고 이 프로젝트 `.env`에 기록 (사용자가 다른 방식을 지정하면 그에 따름)
 - 사용자 준비: Gemini API 키를 `.env`에 직접 입력, Docker Desktop 기동
 
-- [ ] `git init`, `.gitignore`(`.env`, `.venv`, `traces/`, `data/`) 확인
+- [x] `git init`, `.gitignore`(`.env`, `.venv`, `traces/`, `data/`) 확인
 - [x] uv 설치, Python 3.12 가상환경, `pyproject.toml` 생성
 - [x] 공식 문서로 최신 버전 확인 후 설치: `google-adk`, `mcp`, `psycopg[binary]`, `pgvector`, `pytest`, `ruff`
   - 확인할 것: ADK에서 MCP 도구 연결 방식(MCPToolset 등), 지원 Python 버전, Gemini 모델 이름·무료 한도
-- [ ] Gemini API 키 발급 → `.env` (사용자가 직접 입력)
-- [ ] steam_analysis 로컬 DB 기동 (분석 DB 컨테이너만), 읽기 전용 role `agent_ro` 생성
+- [x] Gemini API 키 발급 → `.env` (사용자가 직접 입력)
+- [x] steam_analysis 로컬 DB 기동 (분석 DB 컨테이너만), 읽기 전용 role `agent_ro` 생성
   - `GRANT SELECT` 대상 테이블만, `ALTER ROLE agent_ro SET statement_timeout = '5s'`
-- [ ] **데이터 범위 확인**: 테이블별 건수·최소/최대 시각 → [evidence.md](evidence.md) 기록
+- [x] **데이터 범위 확인**: 테이블별 건수·최소/최대 시각 → [evidence.md](evidence.md) 기록
   - `dim_apps`, `fact_price_intervals`, `fact_review_summary_intervals`, `fact_player_counts`, `player_watchlist`, 마트 테이블
-- [ ] 확인 결과로 [design.md](design.md) 4절 도구 목록 확정 (데이터 없는 도구는 제외)
+- [x] 확인 결과로 [design.md](design.md) 4절 도구 목록 확정 (데이터 없는 도구는 제외)
+  - 결과: 스냅샷 4일(2026-11-22 ~ 11-26)로 진행. `get_player_trend`·`compare_discount_periods` 제외, `get_player_counts`로 대체
 
 **완료 기준**: `agent_ro`로 접속해 SELECT 성공·INSERT 거부 확인, 데이터 범위 표 기록, 도구 목록 확정
 
+> 남은 확인: SELECT·INSERT 검증은 컨테이너 안 소켓(trust)으로 했다. 호스트 5434 포트 비밀번호(scram) 접속은 1단계 첫 DB 테스트에서 확인한다.
+
 ## 1단계. MCP 서버
 
-- [ ] `src/steam_mcp/` FastMCP 서버, stdio와 streamable HTTP 둘 다 실행 가능
-- [ ] 도구 구현: `get_data_coverage`, `search_games`, `get_price_history`, `get_player_trend`, `compare_discount_periods`, `get_review_summary`
+- [ ] `src/steam_mcp/` MCPServer(mcp 2.x, 1.x의 FastMCP) 서버, stdio와 streamable HTTP 둘 다 실행 가능
+- [ ] 도구 구현: `get_data_coverage`, `search_games`, `get_price_history`, `get_review_summary`, `get_player_counts` (0단계에서 확정, [design.md](design.md) 4절)
 - [ ] 공통: 파라미터 바인딩, 인자 검증(기간 상한·limit), 구조화된 오류(`no_data`, `invalid_argument`, `out_of_coverage`), 가격 원 단위 변환
 - [ ] 도구 설명(docstring) 작성: 언제 쓰는지 · 인자 형식 · 반환 단위
 - [ ] pytest: 도구별 정상·경계·오류 케이스 (테스트용 소형 DB 또는 트랜잭션 롤백)
