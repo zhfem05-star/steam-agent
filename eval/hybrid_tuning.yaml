@@ -1,0 +1,93 @@
+# 하이브리드 검색 매개변수(RRF 상수·후보 수·키워드 하한)를 정하는 질의. 4단계 개선 1.
+# - 평가 세트(cases_v1.yaml·cases_v2.yaml)의 질문·정답 사실과 겹치지 않게 직접 만들었다.
+#   여기서 정한 값을 평가 세트로 1회만 측정한다 (평가 세트에 맞춘 튜닝 금지).
+# - inside: 답이 문서의 표 한 줄에만 있는 사실 위주. expected_heading은 정답 조각의 heading_path에
+#   들어 있는 문자열(조각 단위 판정), expected_sources는 정답 파일(하나라도 맞으면 파일 단위 hit).
+# - outside: 문서에 답이 없는 질문. 하한으로 걸러져야 한다.
+# - 정답 조각은 steam_analysis commit 1f759e3 heading 전략 기준.
+inside:
+  - id: t01
+    question: "Silver는 manifest에 적힌 건수가 뭐랑 같을 때만 반영해?"
+    fact: "고유 appid 수"
+    expected_heading: "docs/collection_spec.md > 6. 공통 품질 장치"
+    expected_sources: ["docs/collection_spec.md"]
+  - id: t02
+    question: "동접자 개별 호출이 연속으로 몇 번 실패하면 실행을 멈춰?"
+    fact: "연속 실패 20회 또는 실패율 20%"
+    expected_heading: "docs/api_rate_limits.md > 5. 429·차단 대응 규칙"
+    expected_sources: ["docs/api_rate_limits.md", "docs/collection_spec.md"]
+  - id: t03
+    question: "Lightsail 4GB 번들은 시간당 요금이 얼마야?"
+    fact: "$0.03225"
+    expected_heading: "docs/aws_migration_plan.md > 1. 결정 > 가격"
+    expected_sources: ["docs/aws_migration_plan.md"]
+  - id: t04
+    question: "scheduler가 healthy 될 때까지 걸리던 시간을 패키지를 이미지에 고정 설치해서 몇 초로 줄였어?"
+    fact: "수 분 → 21초"
+    expected_heading: "docs/aws_migration_plan.md > 5. 저장소 변경"
+    expected_sources: ["docs/aws_migration_plan.md"]
+  - id: t05
+    question: "로그 정리 DAG는 매일 몇 시에 돌고 기본으로 며칠치를 남겨?"
+    fact: "03:20 UTC, 14일"
+    expected_heading: "docs/aws_migration_plan.md > 5. 저장소 변경"
+    expected_sources: ["docs/aws_migration_plan.md"]
+  - id: t06
+    question: "Lightsail 자동 스냅샷은 최근 몇 개까지 보관해?"
+    fact: "7개"
+    expected_heading: "docs/aws_migration_plan.md > 6. 이관 절차"
+    expected_sources: ["docs/aws_migration_plan.md"]
+  - id: t07
+    question: "서버 재부팅 시험에서 몇 초 만에 다시 접속됐어?"
+    fact: "32초"
+    expected_heading: "docs/aws_migration_plan.md > 8. 검증 (unpause 전) > 검증 결과"
+    expected_sources: ["docs/aws_migration_plan.md"]
+  - id: t08
+    question: "동접자 요청 제한 측정에서 시나리오 하나는 몇 초 동안 돌렸어?"
+    fact: "60초"
+    expected_heading: "docs/api_rate_limits.md > 2. 동접자 API 측정 (2026-11-18) > 측정 조건"
+    expected_sources: ["docs/api_rate_limits.md"]
+  - id: t09
+    question: "429 응답에 Retry-After가 없으면 몇 초 기다렸다가 다시 보내?"
+    fact: "60초"
+    expected_heading: "docs/api_rate_limits.md > 5. 429·차단 대응 규칙"
+    expected_sources: ["docs/api_rate_limits.md"]
+  - id: t10
+    question: "SeaweedFS에 메모리 상한을 둘 때 GOMEMLIMIT은 상한의 몇 퍼센트로 잡아?"
+    fact: "80%"
+    expected_heading: "docs/aws_migration_plan.md > 11. 진행 기록 > 로컬 2GB 메모리 제한 테스트"
+    expected_sources: ["docs/aws_migration_plan.md"]
+  - id: t11
+    question: "동시 호출로 바꿀 때 token bucket의 burst는 몇으로 정했어?"
+    fact: "1"
+    expected_heading: "docs/api_rate_limits.md > 7. 동시 호출 전환 (보류) > 목표 설정"
+    expected_sources: ["docs/api_rate_limits.md"]
+  - id: t12
+    question: "게임 목록 API는 한 페이지에 몇 건씩 받아와?"
+    fact: "5만 건"
+    expected_heading: "docs/collection_spec.md > 2. 게임 목록"
+    expected_sources: ["docs/collection_spec.md"]
+  - id: t13
+    question: "player_watchlist_budget 기본값이 얼마야?"
+    fact: "2000"
+    expected_heading: "docs/collection_spec.md > 5. 동접자 스캔 `steam_players_02_daily_scan` > 조정용 Airflow Variable"
+    expected_sources: ["docs/collection_spec.md"]
+  - id: t14
+    question: "fact_player_counts의 source 컬럼에는 어떤 값이 들어가?"
+    fact: "top100 또는 individual"
+    expected_heading: "docs/collection_spec.md > 4. 매시 동접자 `steam_players_01_hourly` > 수집 필드"
+    expected_sources: ["docs/collection_spec.md"]
+outside:
+  - id: o01
+    question: "파스타 면은 몇 분 삶아야 해?"
+  - id: o02
+    question: "서울 내일 날씨 어때?"
+  - id: o03
+    question: "Steam Deck 배터리는 몇 시간 가?"
+  - id: o04
+    question: "파이썬 리스트를 역순으로 정렬하는 방법 알려줘"
+  - id: o05
+    question: "엘든 링 DLC 마지막 보스 공략 알려줘"
+  - id: o06
+    question: "Kubernetes 파드 재시작 정책 종류가 뭐야?"
+  - id: o07
+    question: "롤 프로 선수 평균 연봉은 얼마야?"

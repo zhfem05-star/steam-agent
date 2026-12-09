@@ -1,0 +1,280 @@
+{
+  "run_id": "20261209T095019Z-f438",
+  "started_at": "2026-12-09T09:50:19.562160Z",
+  "set_path": "eval\\cases_v2.yaml",
+  "set_version": "v2",
+  "k": 3,
+  "mode": "vector",
+  "embed_model": "(rag 기본값)",
+  "filters": {
+    "only": null
+  },
+  "chunk_counts": {
+    "heading": {
+      "chunks": 146,
+      "commit_shas": [
+        "1f759e3441ce51dfde92301b6117a942e0563ae2"
+      ]
+    }
+  },
+  "strategies": {
+    "heading": {
+      "summary": {
+        "cases": 8,
+        "hit@1": {
+          "correct": 7,
+          "total": 8,
+          "rate": 0.875
+        },
+        "hit@3": {
+          "correct": 7,
+          "total": 8,
+          "rate": 0.875
+        },
+        "errors": 0,
+        "misses": [
+          "doc-105"
+        ]
+      },
+      "cases": [
+        {
+          "id": "doc-101",
+          "question": "AWS 서버가 아무 작업도 안 하는데 CPU를 얼마나 먹고 있었고, 조정한 뒤엔 얼마로 줄었어?",
+          "expected_sources": [
+            "docs/troubleshooting_aws_deploy.md",
+            "docs/aws_migration_plan.md"
+          ],
+          "top": [
+            {
+              "source_path": "docs/troubleshooting_aws_deploy.md",
+              "heading_path": "docs/troubleshooting_aws_deploy.md > 7. 아무 작업 없이 CPU가 한도에 고정 (CPU 크레딧 소진)",
+              "similarity": 0.7629857063293457
+            },
+            {
+              "source_path": "docs/troubleshooting_aws_deploy.md",
+              "heading_path": "docs/troubleshooting_aws_deploy.md > 7. 아무 작업 없이 CPU가 한도에 고정 (CPU 크레딧 소진)",
+              "similarity": 0.7558331118772365
+            },
+            {
+              "source_path": "docs/aws_migration_plan.md",
+              "heading_path": "docs/aws_migration_plan.md > 12. 다음 할 일 > 1) unpause 전 남은 검증",
+              "similarity": 0.6856954097747803
+            }
+          ],
+          "rank": 1,
+          "hit@1": true,
+          "hit@3": true,
+          "latency_ms": 678,
+          "error": null
+        },
+        {
+          "id": "doc-102",
+          "question": "Kafka 컨테이너를 다시 만들 때마다 토픽이랑 offset이 날아가던 문제 원인이 뭐였어?",
+          "expected_sources": [
+            "docs/aws_migration_plan.md"
+          ],
+          "top": [
+            {
+              "source_path": "docs/aws_migration_plan.md",
+              "heading_path": "docs/aws_migration_plan.md > 11. 진행 기록 > 로컬 2GB 메모리 제한 테스트",
+              "similarity": 0.6589598852086036
+            },
+            {
+              "source_path": "docs/aws_migration_plan.md",
+              "heading_path": "docs/aws_migration_plan.md > 5. 저장소 변경 (서버 배포 전)",
+              "similarity": 0.6392999481946218
+            },
+            {
+              "source_path": "docs/review_checkpoints.md",
+              "heading_path": "docs/review_checkpoints.md > Kafka와 DAG",
+              "similarity": 0.6346025059998786
+            }
+          ],
+          "rank": 1,
+          "hit@1": true,
+          "hit@3": true,
+          "latency_ms": 363,
+          "error": null
+        },
+        {
+          "id": "doc-103",
+          "question": "여러 게임을 20분 동안 계속 호출해 본 부하 측정에서 몇 건 보냈고 응답 시간 중앙값은 얼마였어?",
+          "expected_sources": [
+            "docs/api_rate_limits.md"
+          ],
+          "top": [
+            {
+              "source_path": "docs/api_rate_limits.md",
+              "heading_path": "docs/api_rate_limits.md > 2. 동접자 API 측정 (2026-11-18) > 지속 부하 측정 (2026-11-23)",
+              "similarity": 0.7826457490113838
+            },
+            {
+              "source_path": "docs/pipeline_plan.md",
+              "heading_path": "docs/pipeline_plan.md > 9. 4단계 실측과 결정 (2026-11-22) > API 실측",
+              "similarity": 0.7204577374867566
+            },
+            {
+              "source_path": "docs/api_rate_limits.md",
+              "heading_path": "docs/api_rate_limits.md > 2. 동접자 API 측정 (2026-11-18) > 채택 값: 초당 5건",
+              "similarity": 0.7129353709778423
+            }
+          ],
+          "rank": 1,
+          "hit@1": true,
+          "hit@3": true,
+          "latency_ms": 344,
+          "error": null
+        },
+        {
+          "id": "doc-104",
+          "question": "가격 수집 결과 건수가 갑자기 확 줄어들면 파이프라인이 어떻게 반응해?",
+          "expected_sources": [
+            "docs/collection_spec.md",
+            "docs/pipeline_plan.md"
+          ],
+          "top": [
+            {
+              "source_path": "docs/pipeline_plan.md",
+              "heading_path": "docs/pipeline_plan.md > 4. 동접자 관리 목록과 스캔 최적화 > 스캔 대상 줄이기",
+              "similarity": 0.6925030557067116
+            },
+            {
+              "source_path": "docs/pipeline_plan.md",
+              "heading_path": "docs/pipeline_plan.md > 4. 동접자 관리 목록과 스캔 최적화 > 요청률 제어",
+              "similarity": 0.6919926817412783
+            },
+            {
+              "source_path": "docs/pipeline_plan.md",
+              "heading_path": "docs/pipeline_plan.md > 8. 3단계 실측과 결정 (2026-11-22) > 실제 실행 (2026-11-22, 기존 볼륨 환경)",
+              "similarity": 0.6893762760982678
+            }
+          ],
+          "rank": 1,
+          "hit@1": true,
+          "hit@3": true,
+          "latency_ms": 375,
+          "error": null
+        },
+        {
+          "id": "doc-105",
+          "question": "S3 호환 저장소를 MinIO에서 다른 걸로 바꾼 이유가 뭐야?",
+          "expected_sources": [
+            "docs/pipeline_plan.md"
+          ],
+          "top": [
+            {
+              "source_path": "README.md",
+              "heading_path": "README.md > 실행 환경과 설정 > 환경변수와 Airflow 설정",
+              "similarity": 0.6851149405573294
+            },
+            {
+              "source_path": "docs/aws_migration_plan.md",
+              "heading_path": "docs/aws_migration_plan.md > 10. 후속 과제",
+              "similarity": 0.6775295734405518
+            },
+            {
+              "source_path": "docs/aws_migration_plan.md",
+              "heading_path": "docs/aws_migration_plan.md > 5. 저장소 변경 (서버 배포 전)",
+              "similarity": 0.6730237603187561
+            }
+          ],
+          "rank": null,
+          "hit@1": false,
+          "hit@3": false,
+          "latency_ms": 373,
+          "error": null
+        },
+        {
+          "id": "doc-106",
+          "question": "예전에 DB 적재를 210초에서 18초로 줄였다는 수치, 포트폴리오에 성과로 써도 되는 거야?",
+          "expected_sources": [
+            "docs/performance_evidence.md",
+            "README.md",
+            "docs/roadmap.md"
+          ],
+          "top": [
+            {
+              "source_path": "docs/performance_evidence.md",
+              "heading_path": "docs/performance_evidence.md > 과거 로그에서 직접 확인한 사실 > DB task 전체 시간과 적재 시간의 차이",
+              "similarity": 0.7352895736694336
+            },
+            {
+              "source_path": "docs/performance_evidence.md",
+              "heading_path": "docs/performance_evidence.md > 제출 문구의 현재 판단",
+              "similarity": 0.7278651215989927
+            },
+            {
+              "source_path": "docs/performance_evidence.md",
+              "heading_path": "docs/performance_evidence.md > 현재 사용할 수 있는 표현과 다음 확인",
+              "similarity": 0.711504719004176
+            }
+          ],
+          "rank": 1,
+          "hit@1": true,
+          "hit@3": true,
+          "latency_ms": 393,
+          "error": null
+        },
+        {
+          "id": "doc-107",
+          "question": "들어오는 포트 없이 접속하는 게 제일 깔끔한 EC2 + SSM 방식을 왜 안 골랐어?",
+          "expected_sources": [
+            "docs/aws_migration_plan.md"
+          ],
+          "top": [
+            {
+              "source_path": "docs/aws_migration_plan.md",
+              "heading_path": "docs/aws_migration_plan.md > 1. 결정 > 검토 후 제외한 방식",
+              "similarity": 0.7271283864974976
+            },
+            {
+              "source_path": "docs/troubleshooting_aws_deploy.md",
+              "heading_path": "docs/troubleshooting_aws_deploy.md > 4. Lightsail 기본 방화벽이 22·80번을 전체 공개",
+              "similarity": 0.6733533143997192
+            },
+            {
+              "source_path": "docs/aws_migration_plan.md",
+              "heading_path": "docs/aws_migration_plan.md > 3. 보안",
+              "similarity": 0.6666461229324341
+            }
+          ],
+          "rank": 1,
+          "hit@1": true,
+          "hit@3": true,
+          "latency_ms": 410,
+          "error": null
+        },
+        {
+          "id": "doc-108",
+          "question": "리뷰를 날짜 범위로 과거까지 긁어올 때 구간은 며칠씩 자르고, 한 구간에서 너무 많이 나오면 어떻게 해?",
+          "expected_sources": [
+            "README.md",
+            "docs/review_checkpoints.md"
+          ],
+          "top": [
+            {
+              "source_path": "docs/review_checkpoints.md",
+              "heading_path": "docs/review_checkpoints.md > 남은 범위",
+              "similarity": 0.7280640440025369
+            },
+            {
+              "source_path": "docs/review_checkpoints.md",
+              "heading_path": "docs/review_checkpoints.md > 경계 겹침과 중복 제거",
+              "similarity": 0.7112472653388977
+            },
+            {
+              "source_path": "docs/review_checkpoints.md",
+              "heading_path": "docs/review_checkpoints.md > 현재 동작",
+              "similarity": 0.6899350881576538
+            }
+          ],
+          "rank": 1,
+          "hit@1": true,
+          "hit@3": true,
+          "latency_ms": 394,
+          "error": null
+        }
+      ]
+    }
+  }
+}

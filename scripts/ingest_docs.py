@@ -9,9 +9,11 @@
 사용::
 
     uv run python scripts/ingest_docs.py [--repo E:/side_project/steam_analysis]
-        [--strategy heading|fixed|both] [--dry-run]
+        [--strategy heading|fixed|both] [--dry-run] [--schema-only]
 
 --dry-run: 분할 결과(조각 수·길이 분포)만 출력하고 임베딩·DB 쓰기를 하지 않는다.
+--schema-only: 스키마(테이블·색인·pg_trgm 확장)만 만들고 끝낸다. 임베딩 호출 없음, 기존 조각 유지.
+  이미 적재한 DB에 하이브리드 검색용 trigram 색인을 추가할 때 쓴다.
 """
 
 from __future__ import annotations
@@ -73,16 +75,23 @@ def summarize(chunks: list[Chunk], strategy: str) -> str:
     )
 
 
+def ensure_schema() -> None:
+    """테이블·색인·확장을 만든다 (IF NOT EXISTS라 재실행 안전)."""
+    from steam_mcp.rag import SCHEMA_SQL, connect_docs
+
+    with connect_docs(read_only=False) as conn:
+        conn.execute(SCHEMA_SQL)
+        conn.commit()
+
+
 def write(commit: str, chunks: list[Chunk], strategies: list[str]) -> None:
     from pgvector import Vector
 
     from steam_mcp.embedding import CallCounter, embed_documents, embed_model
-    from steam_mcp.rag import SCHEMA_SQL, connect_docs
+    from steam_mcp.rag import connect_docs
 
     # 스키마를 먼저 만들어 DB 문제로 임베딩 호출을 버리지 않게 한다
-    with connect_docs(read_only=False) as conn:
-        conn.execute(SCHEMA_SQL)
-        conn.commit()
+    ensure_schema()
 
     logger.info("임베딩 모델 %s, 조각 %d개", embed_model(), len(chunks))
     vectors = embed_documents([c.content for c in chunks], [c.heading_path for c in chunks])
@@ -114,8 +123,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--repo", type=Path, default=DEFAULT_REPO)
     parser.add_argument("--strategy", choices=[*STRATEGIES, "both"], default="both")
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--schema-only", action="store_true")
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s", stream=sys.stderr)
+    if args.schema_only:
+        ensure_schema()
+        logger.info("스키마 확인·생성 완료 (임베딩·적재 없음)")
+        return 0
 
     strategies = list(STRATEGIES) if args.strategy == "both" else [args.strategy]
     commit, chunks = load_chunks(args.repo, strategies)

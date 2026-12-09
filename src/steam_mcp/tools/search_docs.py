@@ -18,6 +18,14 @@ MAX_QUERY_LENGTH = 300
 # 문서에 답이 있는 질의 5개 0.617~0.809, 문서 밖 질의 5개 0.504~0.602.
 # 0.60이면 문서 안 질의는 모두 남고 문서 밖은 4/5 걸러진다 (경계: '엘든 링 지금 가격' 0.602).
 MIN_SIMILARITY = 0.60
+# 4단계 개선 1: 하이브리드 검색(벡터 + pg_trgm 키워드, RRF). 하한은 OR 규칙 —
+# 코사인이 MIN_SIMILARITY 이상이거나 키워드 점수(word_similarity)가
+# MIN_KEYWORD_SCORE 이상이면 남긴다.
+# 2026-12-09 측정(eval/hybrid_tuning.yaml, 평가 세트와 겹치지 않는 문서 밖 질의 7개): 문서 밖 최대
+# 키워드 점수 0.393 → 여유를 두고 0.45. 문서 밖 7개 중 6개 no_data (나머지 1개는 코사인 0.604로
+# 벡터 하한에서 이미 통과하던 것, 키워드 하한 때문에 새로 통과한 것은 0개).
+SEARCH_MODE = "hybrid"
+MIN_KEYWORD_SCORE = 0.45
 
 
 def search_docs(
@@ -48,12 +56,15 @@ def search_docs(
 
     반환
     - results: [{source_path(저장소 기준 경로), heading_path('파일 > 제목 > 소제목'),
-      content(문서 조각 원문), similarity(코사인 유사도 0~1, 클수록 관련)}], 유사도 내림차순
-    - count: results 개수, min_similarity: 적용한 유사도 하한
+      content(문서 조각 원문), similarity(의미 유사도 0~1, 클수록 관련),
+      keyword_score(질문 글자 겹침 0~1, 클수록 같은 표현)}], 관련도 높은 순
+      (의미 검색 순위와 글자 검색 순위를 합친 순서라 similarity 순과 다를 수 있다)
+    - count: results 개수, min_similarity·min_keyword_score: 적용한 하한
+      (둘 중 하나라도 넘는 조각만 남긴다)
 
     오류 (JSON의 error 값)
     - invalid_argument: query가 비었거나 너무 김, k가 1~5 밖
-    - no_data: 하한 이상인 조각이 없음 = 문서에 근거 없음.
+    - no_data: 두 하한을 모두 못 넘는 조각뿐 = 문서에 근거 없음.
       추측하지 말고 "문서에서 찾지 못했다"고 답한다
     """
     q = query.strip()
@@ -66,17 +77,39 @@ def search_docs(
     if not 1 <= k <= MAX_K:
         raise invalid_argument(f"k는 1~{MAX_K} 사이여야 합니다.", k=k)
 
-    results = rag.search(q, k, strategy="heading", min_similarity=MIN_SIMILARITY)
-    if not results:
+    found = rag.search(
+        q,
+        k,
+        strategy="heading",
+        min_similarity=MIN_SIMILARITY,
+        mode=SEARCH_MODE,
+        min_keyword_score=MIN_KEYWORD_SCORE,
+    )
+    if not found:
         raise no_data(
-            "문서에서 이 질문과 관련된 내용을 찾지 못했습니다 (유사도 하한 미만). "
+            "문서에서 이 질문과 관련된 내용을 찾지 못했습니다 (유사도·키워드 하한 미만). "
             "문서에 근거가 없다고 답하거나, 수치 질문이면 데이터 도구를 쓰세요.",
             query=q,
             min_similarity=MIN_SIMILARITY,
+            min_keyword_score=MIN_KEYWORD_SCORE,
         )
-    for r in results:
-        r["similarity"] = round(r["similarity"], 4)
-    return {"query": q, "count": len(results), "min_similarity": MIN_SIMILARITY, "results": results}
+    results = [
+        {
+            "source_path": r["source_path"],
+            "heading_path": r["heading_path"],
+            "content": r["content"],
+            "similarity": round(r["similarity"], 4),
+            "keyword_score": round(r.get("keyword_score", 0.0), 4),
+        }
+        for r in found
+    ]
+    return {
+        "query": q,
+        "count": len(results),
+        "min_similarity": MIN_SIMILARITY,
+        "min_keyword_score": MIN_KEYWORD_SCORE,
+        "results": results,
+    }
 
 
 def register(server: MCPServer) -> None:

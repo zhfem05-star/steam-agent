@@ -1,0 +1,393 @@
+{
+  "run_id": "20261209T095014Z-8e49",
+  "started_at": "2026-12-09T09:50:14.703853Z",
+  "set_path": "eval\\cases_v1.yaml",
+  "set_version": "v1",
+  "k": 3,
+  "mode": "hybrid",
+  "embed_model": "(rag 기본값)",
+  "filters": {
+    "only": null
+  },
+  "chunk_counts": {
+    "heading": {
+      "chunks": 146,
+      "commit_shas": [
+        "1f759e3441ce51dfde92301b6117a942e0563ae2"
+      ]
+    }
+  },
+  "strategies": {
+    "heading": {
+      "summary": {
+        "cases": 10,
+        "hit@1": {
+          "correct": 8,
+          "total": 10,
+          "rate": 0.8
+        },
+        "hit@3": {
+          "correct": 9,
+          "total": 10,
+          "rate": 0.9
+        },
+        "errors": 0,
+        "misses": [
+          "doc-010"
+        ]
+      },
+      "cases": [
+        {
+          "id": "doc-001",
+          "question": "동접자 API는 초당 몇 건으로 호출하게 정했어? 그렇게 정한 근거도",
+          "expected_sources": [
+            "docs/api_rate_limits.md"
+          ],
+          "top": [
+            {
+              "source_path": "docs/api_rate_limits.md",
+              "heading_path": "docs/api_rate_limits.md > 2. 동접자 API 측정 (2026-11-18) > 채택 값: 초당 5건",
+              "similarity": 0.8031576871871948,
+              "keyword_score": 0.08108108,
+              "rank_source": "vector"
+            },
+            {
+              "source_path": "docs/api_rate_limits.md",
+              "heading_path": "docs/api_rate_limits.md > 4. 하루 요청량 (현재 설정 기준) > 동시 실행 구간",
+              "similarity": 0.7469461560249329,
+              "keyword_score": 0.26086956,
+              "rank_source": "keyword"
+            },
+            {
+              "source_path": "docs/api_rate_limits.md",
+              "heading_path": "docs/api_rate_limits.md > 2. 동접자 API 측정 (2026-11-18) > 결과",
+              "similarity": 0.7659264067367572,
+              "keyword_score": 0.09090909,
+              "rank_source": "vector"
+            }
+          ],
+          "rank": 1,
+          "hit@1": true,
+          "hit@3": true,
+          "latency_ms": 687,
+          "error": null
+        },
+        {
+          "id": "doc-002",
+          "question": "스팀 appdetails 호출하다가 막힌 적 있었어? 언제, 어떤 응답이었는지",
+          "expected_sources": [
+            "docs/api_rate_limits.md"
+          ],
+          "top": [
+            {
+              "source_path": "docs/api_rate_limits.md",
+              "heading_path": "docs/api_rate_limits.md > 3. 실제 운영 기록 > 차단 사례: appdetails 403 (2026-11-12)",
+              "similarity": 0.7986753582954407,
+              "keyword_score": 0.26190478,
+              "rank_source": "both"
+            },
+            {
+              "source_path": "docs/api_rate_limits.md",
+              "heading_path": "docs/api_rate_limits.md > 1. 요약",
+              "similarity": 0.756425142288208,
+              "keyword_score": 0.26190478,
+              "rank_source": "both"
+            },
+            {
+              "source_path": "docs/pipeline_plan.md",
+              "heading_path": "docs/pipeline_plan.md > 8. 3단계 실측과 결정 (2026-11-22) > API 실측",
+              "similarity": 0.7537478951366023,
+              "keyword_score": 0.078431375,
+              "rank_source": "vector"
+            }
+          ],
+          "rank": 1,
+          "hit@1": true,
+          "hit@3": true,
+          "latency_ms": 394,
+          "error": null
+        },
+        {
+          "id": "doc-003",
+          "question": "가격 수집은 한국 시간으로 매일 몇 시에 돌아? 왜 그 시간이야?",
+          "expected_sources": [
+            "docs/collection_spec.md"
+          ],
+          "top": [
+            {
+              "source_path": "docs/collection_spec.md",
+              "heading_path": "docs/collection_spec.md > 1. 요약 > 하루 실행 순서 (UTC)",
+              "similarity": 0.7418524469049257,
+              "keyword_score": 0.15625,
+              "rank_source": "both"
+            },
+            {
+              "source_path": "docs/collection_spec.md",
+              "heading_path": "docs/collection_spec.md > 1. 요약",
+              "similarity": 0.6756542131694694,
+              "keyword_score": 0.1590909,
+              "rank_source": "both"
+            },
+            {
+              "source_path": "docs/collection_spec.md",
+              "heading_path": "docs/collection_spec.md > 3. KR 가격·리뷰 요약 `steam_catalog_02_store_prices`",
+              "similarity": 0.6961851534953817,
+              "keyword_score": 0.14583333,
+              "rank_source": "vector"
+            }
+          ],
+          "rank": 1,
+          "hit@1": true,
+          "hit@3": true,
+          "latency_ms": 388,
+          "error": null
+        },
+        {
+          "id": "doc-004",
+          "question": "매시 동접자 수집이 늦게 시작되면 어떻게 처리해?",
+          "expected_sources": [
+            "docs/collection_spec.md"
+          ],
+          "top": [
+            {
+              "source_path": "docs/collection_spec.md",
+              "heading_path": "docs/collection_spec.md > 5. 동접자 스캔 `steam_players_02_daily_scan` > 매시 수집 대상 선정",
+              "similarity": 0.7145766019821167,
+              "keyword_score": 0.18518518,
+              "rank_source": "vector"
+            },
+            {
+              "source_path": "README.md",
+              "heading_path": "README.md > 처음 실행하는 순서 > 3. 전체 파이프라인 수동 실행",
+              "similarity": 0.6248940825462341,
+              "keyword_score": 0.33333334,
+              "rank_source": "keyword"
+            },
+            {
+              "source_path": "docs/api_rate_limits.md",
+              "heading_path": "docs/api_rate_limits.md > 7. 동시 호출 전환 (보류)",
+              "similarity": 0.6943948864936829,
+              "keyword_score": 0.18518518,
+              "rank_source": "vector"
+            }
+          ],
+          "rank": 1,
+          "hit@1": true,
+          "hit@3": true,
+          "latency_ms": 388,
+          "error": null
+        },
+        {
+          "id": "doc-005",
+          "question": "동접자 스캔에서 사람이 거의 없는 게임은 얼마나 자주 다시 확인해?",
+          "expected_sources": [
+            "docs/collection_spec.md"
+          ],
+          "top": [
+            {
+              "source_path": "docs/pipeline_plan.md",
+              "heading_path": "docs/pipeline_plan.md > 4. 동접자 관리 목록과 스캔 최적화 > 스캔 대상 줄이기",
+              "similarity": 0.7587547898292542,
+              "keyword_score": 0.27027026,
+              "rank_source": "both"
+            },
+            {
+              "source_path": "docs/collection_spec.md",
+              "heading_path": "docs/collection_spec.md > 5. 동접자 스캔 `steam_players_02_daily_scan` > 매시 수집 대상 선정",
+              "similarity": 0.7269179821014404,
+              "keyword_score": 0.2173913,
+              "rank_source": "both"
+            },
+            {
+              "source_path": "docs/collection_spec.md",
+              "heading_path": "docs/collection_spec.md > 5. 동접자 스캔 `steam_players_02_daily_scan` > 스캔 일정 규칙",
+              "similarity": 0.7473154067993164,
+              "keyword_score": 0.115384616,
+              "rank_source": "vector"
+            }
+          ],
+          "rank": 2,
+          "hit@1": false,
+          "hit@3": true,
+          "latency_ms": 381,
+          "error": null
+        },
+        {
+          "id": "doc-006",
+          "question": "AWS로 옮길 때 서버 메모리를 2GB 말고 4GB로 한 이유가 뭐야?",
+          "expected_sources": [
+            "docs/aws_migration_plan.md"
+          ],
+          "top": [
+            {
+              "source_path": "docs/aws_migration_plan.md",
+              "heading_path": "docs/aws_migration_plan.md > 11. 진행 기록 > 로컬 2GB 메모리 제한 테스트",
+              "similarity": 0.7178619717914457,
+              "keyword_score": 0.18,
+              "rank_source": "both"
+            },
+            {
+              "source_path": "docs/aws_migration_plan.md",
+              "heading_path": "docs/aws_migration_plan.md > 11. 진행 기록 > 로컬 2GB 메모리 제한 테스트",
+              "similarity": 0.7127922389743403,
+              "keyword_score": 0.17948718,
+              "rank_source": "both"
+            },
+            {
+              "source_path": "docs/aws_migration_plan.md",
+              "heading_path": "docs/aws_migration_plan.md > 2. 목표 구성",
+              "similarity": 0.6796137499579042,
+              "keyword_score": 0.17948718,
+              "rank_source": "both"
+            }
+          ],
+          "rank": 1,
+          "hit@1": true,
+          "hit@3": true,
+          "latency_ms": 424,
+          "error": null
+        },
+        {
+          "id": "doc-007",
+          "question": "매시 수집을 Lambda로 돌리는 방법은 왜 안 썼어?",
+          "expected_sources": [
+            "docs/aws_migration_plan.md"
+          ],
+          "top": [
+            {
+              "source_path": "docs/aws_migration_plan.md",
+              "heading_path": "docs/aws_migration_plan.md > 1. 결정 > 검토 후 제외한 방식",
+              "similarity": 0.7381950616836548,
+              "keyword_score": 0.43333334,
+              "rank_source": "both"
+            },
+            {
+              "source_path": "docs/collection_spec.md",
+              "heading_path": "docs/collection_spec.md > 5. 동접자 스캔 `steam_players_02_daily_scan` > 매시 수집 대상 선정",
+              "similarity": 0.6852567195892334,
+              "keyword_score": 0.16666667,
+              "rank_source": "vector"
+            },
+            {
+              "source_path": "README.md",
+              "heading_path": "README.md > 현재 데이터 처리 구조",
+              "similarity": 0.6201459169387817,
+              "keyword_score": 0.16666667,
+              "rank_source": "keyword"
+            }
+          ],
+          "rank": 1,
+          "hit@1": true,
+          "hit@3": true,
+          "latency_ms": 361,
+          "error": null
+        },
+        {
+          "id": "doc-008",
+          "question": "서버에서 Steam API가 로컬보다 훨씬 느렸던 원인이 뭐였어?",
+          "expected_sources": [
+            "docs/troubleshooting_aws_deploy.md"
+          ],
+          "top": [
+            {
+              "source_path": "docs/troubleshooting_aws_deploy.md",
+              "heading_path": "docs/troubleshooting_aws_deploy.md > 6. 서버에서 Steam API 응답이 로컬보다 6배 느림",
+              "similarity": 0.7952854037284851,
+              "keyword_score": 0.46341464,
+              "rank_source": "both"
+            },
+            {
+              "source_path": "docs/troubleshooting_aws_deploy.md",
+              "heading_path": "docs/troubleshooting_aws_deploy.md > AWS 서버 배포 중 해결한 문제 정리 (2026-12-05~06)",
+              "similarity": 0.6686655282974243,
+              "keyword_score": 0.46341464,
+              "rank_source": "keyword"
+            },
+            {
+              "source_path": "docs/troubleshooting_aws_deploy.md",
+              "heading_path": "docs/troubleshooting_aws_deploy.md > 6. 서버에서 Steam API 응답이 로컬보다 6배 느림",
+              "similarity": 0.7389593720436096,
+              "keyword_score": 0.029850746,
+              "rank_source": "vector"
+            }
+          ],
+          "rank": 1,
+          "hit@1": true,
+          "hit@3": true,
+          "latency_ms": 381,
+          "error": null
+        },
+        {
+          "id": "doc-009",
+          "question": "리뷰 증분 수집할 때 이전 구간이랑 얼마나 겹치게 가져와? 이유는?",
+          "expected_sources": [
+            "docs/review_checkpoints.md"
+          ],
+          "top": [
+            {
+              "source_path": "docs/review_checkpoints.md",
+              "heading_path": "docs/review_checkpoints.md > 남은 범위",
+              "similarity": 0.7824328645258726,
+              "keyword_score": 0.10666667,
+              "rank_source": "vector"
+            },
+            {
+              "source_path": "docs/collection_spec.md",
+              "heading_path": "docs/collection_spec.md > 1. 요약 > 하루 실행 순서 (UTC)",
+              "similarity": 0.6559618310916973,
+              "keyword_score": 0.18867925,
+              "rank_source": "keyword"
+            },
+            {
+              "source_path": "docs/review_checkpoints.md",
+              "heading_path": "docs/review_checkpoints.md > 경계 겹침과 중복 제거",
+              "similarity": 0.7615080106707818,
+              "keyword_score": 0.13513513,
+              "rank_source": "vector"
+            }
+          ],
+          "rank": 1,
+          "hit@1": true,
+          "hit@3": true,
+          "latency_ms": 379,
+          "error": null
+        },
+        {
+          "id": "doc-010",
+          "question": "리뷰 데이터에서 같은 리뷰인지 판단하는 키가 뭐야?",
+          "expected_sources": [
+            "README.md"
+          ],
+          "top": [
+            {
+              "source_path": "docs/review_checkpoints.md",
+              "heading_path": "docs/review_checkpoints.md > 경계 겹침과 중복 제거",
+              "similarity": 0.7326194702940735,
+              "keyword_score": 0.15384616,
+              "rank_source": "vector"
+            },
+            {
+              "source_path": "docs/api_rate_limits.md",
+              "heading_path": "docs/api_rate_limits.md > 3. 실제 운영 기록 > 차단 사례: appdetails 403 (2026-11-12)",
+              "similarity": 0.5894806912077115,
+              "keyword_score": 0.21428572,
+              "rank_source": "keyword"
+            },
+            {
+              "source_path": "docs/review_checkpoints.md",
+              "heading_path": "docs/review_checkpoints.md > 남은 범위",
+              "similarity": 0.7023860070684566,
+              "keyword_score": 0.115384616,
+              "rank_source": "vector"
+            }
+          ],
+          "rank": null,
+          "hit@1": false,
+          "hit@3": false,
+          "latency_ms": 391,
+          "error": null
+        }
+      ]
+    }
+  }
+}
