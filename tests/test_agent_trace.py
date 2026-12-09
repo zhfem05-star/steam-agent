@@ -256,3 +256,14 @@ def test_result_preview_tools() -> None:
 
     assert {"search_docs", *TOOL_NAMES} == PREVIEW_TOOLS
     assert len(result_preview({"x": "a" * 10000})) == PREVIEW_MAX_CHARS
+
+
+def test_prompt_v3_adds_only_security_rule() -> None:
+    """v3는 v2에 보안 거절 규칙 한 줄만 더한다 (한 번에 한 가지 원칙)."""
+    from steam_agent.agent import tools_for
+    from steam_agent.config import load_prompt
+
+    v2, v3 = load_prompt("v2"), load_prompt("v3")
+    added = [line for line in v3.splitlines() if line not in v2.splitlines()]
+    assert len(added) == 1 and "보안" in added[0]
+    assert tools_for("v3") == tools_for("v2")

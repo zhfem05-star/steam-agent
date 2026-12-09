@@ -38,6 +38,7 @@ TOOL_NAMES = [
 TOOLS_BY_PROMPT: dict[str, list[str]] = {
     "v1": TOOL_NAMES,
     "v2": [*TOOL_NAMES, "search_docs"],
+    "v3": [*TOOL_NAMES, "search_docs"],  # v3 = v2 + 보안·운영 정보 거절 규칙 (4단계 개선 2)
 }
 
 
