@@ -1,4 +1,4 @@
-"""실행: `uv run python -m steam_agent "질문" [--trace traces/cli.jsonl] [--prompt v1]`.
+"""실행: `uv run python -m steam_agent "질문" [--trace traces/cli.jsonl] [--prompt v4]`.
 
 답변과 트레이스 요약(도구 호출·토큰·지연)을 출력하고, 트레이스를 JSONL로 덧붙인다.
 """
@@ -11,6 +11,7 @@ import logging
 import sys
 from pathlib import Path
 
+from steam_agent.agent import DEFAULT_PROMPT
 from steam_agent.runner import run_question
 from steam_agent.trace import summarize
 
@@ -20,7 +21,11 @@ DEFAULT_TRACE = Path("traces/cli.jsonl")
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="steam_agent", description="steam-agent 질문 실행")
     parser.add_argument("question", help="자연어 질문")
-    parser.add_argument("--prompt", default="v1", help="프롬프트 버전 (prompts/system_<v>.md)")
+    parser.add_argument(
+        "--prompt",
+        default=DEFAULT_PROMPT,
+        help=f"프롬프트 버전 (prompts/system_<v>.md, 기본 {DEFAULT_PROMPT})",
+    )
     parser.add_argument("--case-id", default=None)
     parser.add_argument(
         "--trace", type=Path, default=DEFAULT_TRACE, help=f"트레이스 JSONL (기본 {DEFAULT_TRACE})"

@@ -94,4 +94,8 @@ def build_agent(prompt_version: str = "v1", model: str | None = None) -> LlmAgen
     )
 
 
-root_agent = build_agent()
+# 사용자용 기본 프롬프트 (CLI·adk web). 4단계 최종 v4 (evidence.md '4단계 요약').
+# 함수 기본값(build_agent·run_question)과 평가 하네스 기본값은 baseline 재현을 위해 v1 그대로 둔다.
+DEFAULT_PROMPT = "v4"
+
+root_agent = build_agent(DEFAULT_PROMPT)

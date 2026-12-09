@@ -278,3 +278,16 @@ def test_prompt_v4_adds_only_search_rule() -> None:
     added = [line for line in v4.splitlines() if line not in v3.splitlines()]
     assert len(added) == 1 and "search_docs" in added[0]
     assert tools_for("v4") == tools_for("v3")
+
+
+def test_default_prompt_is_v4_for_users() -> None:
+    """CLI·adk web 기본은 v4, 함수 기본(평가 재현)은 v1."""
+    import inspect
+
+    from steam_agent import agent
+    from steam_agent.__main__ import main
+
+    assert agent.DEFAULT_PROMPT == "v4"
+    assert "search_docs" in [*agent.tools_for(agent.DEFAULT_PROMPT)]
+    assert inspect.signature(agent.build_agent).parameters["prompt_version"].default == "v1"
+    assert callable(main)
