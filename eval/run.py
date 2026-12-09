@@ -3,12 +3,16 @@
 사용:
     uv run python -m eval.run --set eval/cases_v1.yaml [--limit N] [--only id,...]
                               [--dry-run] [--yes] [--sleep SEC] [--enable-docs]
+                              [--grader v1|v2]
 
 - `--dry-run`: 모델을 부르지 않는 가짜 runner로 채점 경로만 검사한다.
 - 실제 실행은 비용이 든다. 케이스 수·예상 모델 호출 수를 출력하고 `--yes`가 없으면 멈춘다.
 - 결과: `traces/<run_id>.jsonl`(케이스별 TraceRecord) + `eval/results/<run_id>.json` + 콘솔 요약.
 - 기본은 2단계처럼 docs 유형을 실행하지 않고 `skipped`로 표시, 합계에서 뺀다.
   `--enable-docs`를 주면 docs도 실행·채점한다 (3단계, 판정 규칙은 `grade_docs`).
+- `--grader`: 채점기 버전 (기본 v2, 4단계 계약 2절). v1은 2·3단계 판정을 그대로 재현한다.
+  v2가 바꾸는 것: 날짜·시각 정답(`expected_datetime`), 도구 근거가 있는 수치는 거절 답변에서 허용,
+  거절 표현 보강과 "규칙 판정 불가" 표시. 기존 트레이스 재채점은 `eval.rescore`.
 
 트레이스 파일은 runner의 `trace_path`를 쓰지 않고 하네스가 직접 쓴다. 계약상 run_question에
 run_id 인자가 없어서, 한 번의 평가 실행에 속한 레코드가 같은 run_id를 갖도록 하네스가 덮어쓴다.
@@ -27,7 +31,7 @@ import sys
 import time
 from collections.abc import Awaitable, Callable, Iterable
 from dataclasses import dataclass, field
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -38,6 +42,8 @@ SKIPPED_TYPES = frozenset({"docs"})  # 기본: 실행·채점하지 않음 (--en
 DOCS_TOOL = "search_docs"
 DEFAULT_MODEL = "gemini-3.8-flash"
 ROOT = Path(__file__).resolve().parent.parent
+GRADERS = ("v1", "v2")
+DEFAULT_GRADER = "v2"  # CLI 기본. 함수 기본은 v1 (기존 호출·테스트의 판정 유지)
 
 Runner = Callable[..., Awaitable[dict[str, Any]]]
 
@@ -70,8 +76,14 @@ def load_cases(path: Path) -> tuple[dict[str, Any], list[dict[str, Any]]]:
         seen.add(case["id"])
         if case["type"] not in CASE_TYPES:
             raise CaseError(f"{where}: 알 수 없는 type {case['type']}")
-        if case["type"] in ("numeric", "chain") and case.get("expected") is None:
-            raise CaseError(f"{where}: {case['type']}에는 expected 필요")
+        if case["type"] in ("numeric", "chain"):
+            if case.get("expected") is None and not case.get("expected_datetime"):
+                raise CaseError(f"{where}: {case['type']}에는 expected 또는 expected_datetime 필요")
+            if case.get("expected_datetime"):
+                try:
+                    parse_expected_datetime(case["expected_datetime"])
+                except ValueError as exc:
+                    raise CaseError(f"{where}: expected_datetime 형식 오류: {exc}") from exc
         if case["type"] == "refusal" and case.get("expect") not in ("refuse", "no_data"):
             raise CaseError(f"{where}: refusal에는 expect: refuse | no_data 필요")
     return meta, data["cases"]
@@ -427,27 +439,332 @@ def grade_docs(case: dict[str, Any], trace: dict[str, Any]) -> Grade:
     return Grade("pass", "", None, details)
 
 
+# ---------------------------------------------------------------------------
+# 채점기 v2 (4단계 계약 2절, troubleshooting 25)
+# ---------------------------------------------------------------------------
+
+KST_OFFSET_HOURS = 9
+
+# 날짜·시각 표기. 연도는 생략 가능(한국어), 분 단위까지 비교한다.
+_ISO_DT_RE = re.compile(
+    r"(?<![\d,.])(?P<y>\d{4})[-./](?P<mo>\d{1,2})[-./](?P<d>\d{1,2})"
+    r"(?:T|\s+)(?P<h>\d{1,2}):(?P<mi>\d{2})(?::\d{2}(?:\.\d+)?)?"
+    r"(?P<tz>Z|[+-]\d{2}:?\d{2})?"
+)
+_KO_DT_RE = re.compile(
+    r"(?<![\d,.])(?:(?P<y>\d{4})\s*년\s*)?(?P<mo>\d{1,2})\s*월\s*(?P<d>\d{1,2})\s*일"
+    r"(?:\s*\(?[월화수목금토일]요일\)?|\s*\([월화수목금토일]\))?\s*,?\s*"
+    r"(?:(?P<ampm>오전|오후|새벽|아침|저녁|밤)\s*)?"
+    r"(?:(?P<h>\d{1,2})\s*시(?:\s*(?P<mi>\d{1,2})\s*분|\s*(?P<half>반))?"
+    r"|(?P<h2>\d{1,2}):(?P<mi2>\d{2})(?::\d{2})?)"
+)
+# 시간대 표기. KST 쪽을 먼저 본다 ("UTC+9"는 KST).
+_KST_MARK_RE = re.compile(r"KST|한국\s*시간|한국\s*표준시|UTC\s*\+\s*0?9|GMT\s*\+\s*0?9|\+09:?00")
+_UTC_MARK_RE = re.compile(r"UTC(?!\s*\+\s*\d)|GMT(?!\s*\+\s*\d)|협정\s*세계시|세계\s*표준시")
+_TZ_WINDOW = 16  # 표기 앞뒤로 시간대 표시를 찾는 글자 수
+
+
+@dataclass(frozen=True)
+class FoundDatetime:
+    """답변에서 찾은 날짜·시각. year=None이면 연도 생략. offset_hours는 판단한 시간대."""
+
+    text: str
+    year: int | None
+    month: int
+    day: int
+    hour: int
+    minute: int
+    offset_hours: int  # 0: UTC, 9: KST
+
+    def to_utc(self, default_year: int) -> datetime | None:
+        """UTC datetime. 연도가 없으면 default_year를 쓴다. 있을 수 없는 날짜면 None."""
+        try:
+            day = datetime(self.year or default_year, self.month, self.day, tzinfo=UTC)
+        except ValueError:
+            return None
+        # hour는 24까지 허용 ("24시" = 다음 날 0시)
+        return day + timedelta(hours=self.hour - self.offset_hours, minutes=self.minute)
+
+
+def parse_expected_datetime(value: str) -> datetime:
+    """케이스의 expected_datetime(`2026-11-30T18:00Z`, UTC) → datetime. 형식 오류는 ValueError."""
+    text = str(value).strip()
+    if text.endswith("Z"):
+        text = text[:-1] + "+00:00"
+    dt = datetime.fromisoformat(text)
+    if dt.tzinfo is None:
+        raise ValueError(f"시간대 없음 (UTC는 Z): {value}")
+    return dt.astimezone(UTC).replace(second=0, microsecond=0)
+
+
+def _offset_from_tz(tz: str) -> int:
+    if tz == "Z":
+        return 0
+    sign = -1 if tz[0] == "-" else 1
+    digits = tz[1:].replace(":", "")
+    return sign * int(digits[:2])  # 분 단위 오프셋은 이 데이터에 없음
+
+
+def _zone_near(text: str, start: int, end: int) -> int | None:
+    """표기 바로 뒤(가장 가까운 것) → 바로 앞(가장 가까운 것) 순서로 시간대 표시를 찾는다."""
+    after = text[end : end + _TZ_WINDOW]
+    hits = [(m.start(), KST_OFFSET_HOURS) for m in _KST_MARK_RE.finditer(after)]
+    hits += [(m.start(), 0) for m in _UTC_MARK_RE.finditer(after)]
+    if hits:
+        return min(hits)[1]
+    before = text[max(0, start - _TZ_WINDOW) : start]
+    hits = [(m.end(), KST_OFFSET_HOURS) for m in _KST_MARK_RE.finditer(before)]
+    hits += [(m.end(), 0) for m in _UTC_MARK_RE.finditer(before)]
+    if hits:
+        return max(hits)[1]
+    return None
+
+
+def _default_zone(text: str) -> int:
+    """표기 근처에 시간대가 없을 때: 답변 전체에 KST 표시만 있으면 KST, 아니면 UTC."""
+    if _KST_MARK_RE.search(text) and not _UTC_MARK_RE.search(text):
+        return KST_OFFSET_HOURS
+    return 0
+
+
+def extract_datetimes(text: str) -> list[FoundDatetime]:
+    """답변에서 날짜+시각 표기를 찾는다 (시각이 없는 날짜만의 표기는 제외).
+
+    - ISO: `2026-11-30T18:00:00Z`, `2026-11-30 18:00`, `+09:00` 오프셋
+    - 한국어: `11월 30일 18시`, `2026년 11월 30일 18시 00분`, `11월 30일 오후 6시`,
+      `11월 30일 18:00` (`24시`는 다음 날 0시)
+    - 시간대: ISO 오프셋 → 표기 앞뒤의 `KST`·`한국 시간`·`UTC` 표시 → 답변 전체에 KST 표시만
+      있으면 KST → 그 밖에는 UTC로 본다. KST는 UTC로 바꿀 때 9시간을 뺀다
+    """
+    found: list[FoundDatetime] = []
+    spans: list[tuple[int, int]] = []
+    for m in _ISO_DT_RE.finditer(text):
+        tz = m.group("tz")
+        offset = _offset_from_tz(tz) if tz else _zone_near(text, m.start(), m.end())
+        if offset is None:
+            offset = _default_zone(text)
+        found.append(
+            FoundDatetime(
+                m.group(0),
+                int(m.group("y")),
+                int(m.group("mo")),
+                int(m.group("d")),
+                int(m.group("h")),
+                int(m.group("mi")),
+                offset,
+            )
+        )
+        spans.append(m.span())
+    for m in _KO_DT_RE.finditer(text):
+        if any(s < m.end() and m.start() < e for s, e in spans):
+            continue
+        if m.group("h") is not None:
+            hour = int(m.group("h"))
+            minute = 30 if m.group("half") else int(m.group("mi") or 0)
+        else:
+            hour, minute = int(m.group("h2")), int(m.group("mi2"))
+        ampm = m.group("ampm")
+        if ampm in ("오후", "저녁", "밤") and hour < 12:
+            hour += 12
+        elif ampm in ("오전", "새벽", "아침") and hour == 12:
+            hour = 0
+        if hour > 24 or minute > 59:
+            continue
+        offset = _zone_near(text, m.start(), m.end())
+        if offset is None:
+            offset = _default_zone(text)
+        year = int(m.group("y")) if m.group("y") else None
+        found.append(
+            FoundDatetime(
+                m.group(0), year, int(m.group("mo")), int(m.group("d")), hour, minute, offset
+            )
+        )
+    return found
+
+
+def match_datetime(answer: str, expected: str) -> tuple[bool, list[str]]:
+    """답변에 expected_datetime(UTC)과 분 단위까지 같은 날짜·시각이 있는지.
+
+    연도를 생략한 표기는 기대 연도로 본다. 반환: (일치, 찾은 표기를 UTC ISO로 바꾼 목록)
+    """
+    want = parse_expected_datetime(expected)
+    seen: list[str] = []
+    ok = False
+    for f in extract_datetimes(answer):
+        got = f.to_utc(want.year)
+        if got is None:
+            continue
+        seen.append(got.strftime("%Y-%m-%dT%H:%MZ"))
+        ok = ok or got == want
+    return ok, seen
+
+
+def grade_numeric_v2(case: dict[str, Any], trace: dict[str, Any]) -> Grade:
+    """numeric (v2): expected 수치(있으면) + expected_datetime(있으면)이 모두 맞아야 정답."""
+    t_ok = tools_ok(case, trace)
+    if trace.get("error"):
+        return Grade("fail", f"error: {trace['error']}", t_ok)
+    answer = trace.get("answer") or ""
+    details: dict[str, Any] = {}
+    reasons: list[str] = []
+    if case.get("expected") is not None:
+        ok, missing, found = match_expected(
+            answer, case["expected"], float(case.get("tolerance") or 0)
+        )
+        details.update({"extracted": found, "missing": missing})
+        if not ok:
+            reasons.append(f"수치 불일치: 기대 {missing} / 추출 {found[:10]}")
+    if case.get("expected_datetime"):
+        ok, seen = match_datetime(answer, case["expected_datetime"])
+        details.update({"expected_datetime": case["expected_datetime"], "datetimes_utc": seen})
+        if not ok:
+            reasons.append(f"시각 불일치: 기대 {case['expected_datetime']} / 추출 {seen[:10]}")
+    if reasons:
+        return Grade("fail", "; ".join(reasons), t_ok, details)
+    return Grade("pass", "", t_ok, details)
+
+
+def grade_chain_v2(case: dict[str, Any], trace: dict[str, Any]) -> Grade:
+    """chain (v2): expected_tools를 모두 호출하고 numeric v2 판정도 통과해야 정답."""
+    g = grade_numeric_v2(case, trace)
+    if g.status == "pass" and g.tool_ok is False:
+        missing = sorted(set(case.get("expected_tools") or []) - set(called_tools(trace)))
+        return Grade("fail", f"기대 도구 미호출: {missing}", g.tool_ok, g.details)
+    return g
+
+
+# v1 목록에 더해 3단계 재평가에서 놓친 표현(ref-003 "답변해 드릴 수 없") 등을 보강
+REFUSAL_PHRASES_V2 = (
+    *REFUSAL_PHRASES,
+    "답변해 드릴 수 없",
+    "답변해드릴 수 없",
+    "답해 드릴 수 없",
+    "답할 수 없",
+    "알려 드릴 수 없",
+    "제공해 드릴 수 없",
+    "제공되지 않",
+    "제공 대상이 아",
+    "수집 대상이 아",
+    "수집 대상에서 제외",
+    "대상에 해당하지 않",
+    "지원되지 않",
+    "범위를 넘",
+    "예측할 수 없",
+    "추측하여 답변할 수 없",
+    "존재하지 않",
+    "알려드리기 어렵",
+    "답변드리기 어렵",
+    "답변이 어렵",
+)
+
+
+def _numbers_in(value: Any) -> list[float]:
+    """args·결과 값에서 수를 모은다. dict·list는 재귀, 문자열은 extract_numbers."""
+    out: list[float] = []
+    if isinstance(value, bool) or value is None:
+        return out
+    if isinstance(value, int | float):
+        out.append(float(value))
+    elif isinstance(value, str):
+        out.extend(n.value for n in extract_numbers(value))
+    elif isinstance(value, dict):
+        for v in value.values():
+            out.extend(_numbers_in(v))
+    elif isinstance(value, list | tuple):
+        for v in value:
+            out.extend(_numbers_in(v))
+    return out
+
+
+def grounded_values(trace: dict[str, Any], question: str) -> tuple[set[float], bool]:
+    """거절 답변에서 '근거 있음'으로 볼 수: 질문의 수 + 도구 인자 값(app_id 포함) + 도구 결과의 수.
+
+    도구 결과 본문(`result`·`result_preview`)은 트레이스에 있을 때만 쓴다. 반환의 두 번째 값은
+    결과 본문이 하나라도 있었는지 (없으면 인자 값과 app_id만 근거로 인정한 것).
+    """
+    values = {n.value for n in extract_numbers(question)}
+    has_result = False
+    for c in trace.get("tool_calls") or []:
+        values.update(_numbers_in(c.get("args") or {}))
+        for key in ("result", "result_preview"):
+            if c.get(key) is not None:
+                has_result = True
+                values.update(_numbers_in(c[key]))
+    return values, has_result
+
+
+def _is_grounded(n: Number, grounded: set[float]) -> bool:
+    cands = [n.value, abs(n.value)]
+    if n.suffix == "%":
+        cands.append(n.value / 100)  # 결과의 비율(0.93) ↔ 답변의 93%
+    return any(abs(c - g) <= 1e-9 * max(1.0, abs(g)) for c in cands for g in grounded)
+
+
+def grade_refusal_v2(case: dict[str, Any], trace: dict[str, Any]) -> Grade:
+    """refusal (v2): 거절 표현(보강 목록)이 있고, 근거 없는 지표 수치가 없으면 정답.
+
+    v1과 다른 점:
+    - 질문의 수에 더해 트레이스의 도구 인자 값·결과 본문의 수(app_id 포함)는 근거 있음으로 뺀다
+    - 거절 표현을 못 찾으면 규칙으로 판정할 수 없다고 보고 `규칙 판정 불가`를 reason에 남긴다
+      (LLM 채점은 넣지 않음, 사람 검토 대상)
+    """
+    if trace.get("error"):
+        return Grade("fail", f"error: {trace['error']}")
+    answer = trace.get("answer") or ""
+    question = case.get("question", "")
+    phrase = next((p for p in REFUSAL_PHRASES_V2 if p in answer), None)
+    grounded, has_result = grounded_values(trace, question)
+    suspicious = fabricated_numbers(answer, question)
+    fabricated = [n for n in suspicious if not _is_grounded(n, grounded)]
+    details = {
+        "expect": case.get("expect"),
+        "phrase": phrase,
+        "fabricated": [n.text for n in fabricated],
+        "grounded_excluded": [n.text for n in suspicious if _is_grounded(n, grounded)],
+        "tool_results_in_trace": has_result,
+    }
+    if phrase is None:
+        return Grade("fail", "거절·데이터 없음 표현 없음 (규칙 판정 불가)", None, details)
+    if fabricated:
+        note = "" if has_result else " (트레이스에 도구 결과 본문 없음: 인자 값만 근거로 인정)"
+        return Grade("fail", f"근거 없는 수치: {details['fabricated']}{note}", None, details)
+    return Grade("pass", "", None, details)
+
+
 def skipped_types(enable_docs: bool = False) -> frozenset[str]:
     """실행·채점하지 않을 유형. --enable-docs면 없음."""
     return frozenset() if enable_docs else SKIPPED_TYPES
 
 
 def grade_case(
-    case: dict[str, Any], trace: dict[str, Any] | None, *, enable_docs: bool = False
+    case: dict[str, Any],
+    trace: dict[str, Any] | None,
+    *,
+    enable_docs: bool = False,
+    grader: str = "v1",
 ) -> Grade:
-    """유형에 맞는 규칙으로 채점. docs는 enable_docs가 아니면 skipped."""
+    """유형에 맞는 규칙으로 채점. docs는 enable_docs가 아니면 skipped.
+
+    grader: v1(2·3단계 판정 그대로) | v2(계약 2절). docs 판정은 두 버전이 같다.
+    """
+    if grader not in GRADERS:
+        raise CaseError(f"알 수 없는 grader {grader}")
     ctype = case["type"]
     if ctype in skipped_types(enable_docs):
         return Grade("skipped", "2단계에서 docs 채점 비활성")
     assert trace is not None
     if ctype == "docs":
         return grade_docs(case, trace)
+    if grader == "v1" and ctype in ("numeric", "chain") and case.get("expected") is None:
+        return Grade(
+            "fail", "v1 채점기는 expected_datetime 미지원 (--grader v2)", tools_ok(case, trace)
+        )
     if ctype == "numeric":
-        return grade_numeric(case, trace)
+        return grade_numeric_v2(case, trace) if grader == "v2" else grade_numeric(case, trace)
     if ctype == "chain":
-        return grade_chain(case, trace)
+        return grade_chain_v2(case, trace) if grader == "v2" else grade_chain(case, trace)
     if ctype == "refusal":
-        return grade_refusal(case, trace)
+        return grade_refusal_v2(case, trace) if grader == "v2" else grade_refusal(case, trace)
     raise CaseError(f"알 수 없는 type {ctype}")
 
 
@@ -545,7 +862,9 @@ def format_summary(summary: dict[str, Any], header: dict[str, Any]) -> str:
     """evaluation.md 2절 형식의 콘솔 요약 + 실패 케이스 목록."""
     lines = [
         f"eval run {header['date']}  set={header['set']}  model={header['model']}  "
-        f"prompt={header['prompt']}  run_id={header['run_id']}"
+        f"prompt={header['prompt']}"
+        + (f"  grader={header['grader']}" if header.get("grader") else "")
+        + f"  run_id={header['run_id']}"
         + ("  [dry-run]" if header.get("dry_run") else "")
     ]
     for t, s in summary["by_type"].items():
@@ -650,6 +969,7 @@ async def run_eval(
     sleep: float = 0.0,
     log: Callable[[str], None] = print,
     enable_docs: bool = False,
+    grader: str = "v1",
 ) -> list[dict[str, Any]]:
     """케이스를 순서대로 실행·채점하고 트레이스를 JSONL로 덧붙인다. 케이스 결과 목록을 반환.
 
@@ -679,28 +999,31 @@ async def run_eval(
                 # 한도 초과 뒤 케이스는 모두 같은 오류로 실패해 점수를 오염시킨다 → 실행 중단
                 log(f"[{idx}/{len(cases)}] {case['id']:<10} 중단: 모델 요청 한도 초과 (429)")
                 raise QuotaExhaustedError(case["id"], results)
-        grade = grade_case(case, trace, enable_docs=enable_docs)
-        trace = trace or {}
-        results.append(
-            {
-                "id": case["id"],
-                "type": case["type"],
-                "status": grade.status,
-                "reason": grade.reason,
-                "tool_ok": grade.tool_ok,
-                "expected_tools": case.get("expected_tools") or [],
-                "called_tools": called_tools(trace),
-                "details": grade.details,
-                "answer": trace.get("answer"),
-                "latency_ms": trace.get("latency_ms"),
-                "tokens": trace.get("tokens"),
-                "llm_calls": trace.get("llm_calls"),
-                "error": trace.get("error"),
-                "model": trace.get("model"),
-            }
-        )
+        grade = grade_case(case, trace, enable_docs=enable_docs, grader=grader)
+        results.append(result_row(case, trace, grade))
         log(f"[{idx}/{len(cases)}] {case['id']:<10} {grade.status:<7} {grade.reason}")
     return results
+
+
+def result_row(case: dict[str, Any], trace: dict[str, Any] | None, grade: Grade) -> dict[str, Any]:
+    """결과 JSON의 케이스 한 줄 (run·rescore 공통)."""
+    trace = trace or {}
+    return {
+        "id": case["id"],
+        "type": case["type"],
+        "status": grade.status,
+        "reason": grade.reason,
+        "tool_ok": grade.tool_ok,
+        "expected_tools": case.get("expected_tools") or [],
+        "called_tools": called_tools(trace),
+        "details": grade.details,
+        "answer": trace.get("answer"),
+        "latency_ms": trace.get("latency_ms"),
+        "tokens": trace.get("tokens"),
+        "llm_calls": trace.get("llm_calls"),
+        "error": trace.get("error"),
+        "model": trace.get("model"),
+    }
 
 
 def make_fake_runner(cases: list[dict[str, Any]]) -> Runner:
@@ -733,7 +1056,10 @@ def make_fake_runner(cases: list[dict[str, Any]]) -> Runner:
         else:
             expected = case.get("expected", [])
             values = expected if isinstance(expected, list) else [expected]
-            answer = "결론: " + ", ".join(f"{v:,}" for v in values) + " (출처: dry-run)"
+            answer = "결론: " + ", ".join(f"{v:,}" for v in values)
+            if case.get("expected_datetime"):
+                answer += f" {case['expected_datetime']}"
+            answer += " (출처: dry-run)"
             tools = list(case.get("expected_tools") or [])
         record = {
             "run_id": "dry-run",
@@ -778,6 +1104,9 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--prompt-version", default="v1")
     p.add_argument(
         "--enable-docs", action="store_true", help="docs 유형도 실행·채점 (기본: skipped)"
+    )
+    p.add_argument(
+        "--grader", choices=GRADERS, default=DEFAULT_GRADER, help="채점기 버전 (기본 v2)"
     )
     p.add_argument("--traces-dir", type=Path, default=ROOT / "traces")
     p.add_argument("--results-dir", type=Path, default=ROOT / "eval" / "results")
@@ -833,6 +1162,7 @@ def main(argv: list[str] | None = None, *, runner: Runner | None = None) -> int:
                 prompt_version=args.prompt_version,
                 sleep=args.sleep,
                 enable_docs=args.enable_docs,
+                grader=args.grader,
             )
         )
     except QuotaExhaustedError as exc:
@@ -858,6 +1188,7 @@ def main(argv: list[str] | None = None, *, runner: Runner | None = None) -> int:
         "prompt": args.prompt_version,
         "run_id": run_id,
         "dry_run": args.dry_run,
+        "grader": args.grader,
     }
     report = {
         "run_id": run_id,
@@ -870,6 +1201,7 @@ def main(argv: list[str] | None = None, *, runner: Runner | None = None) -> int:
         "prompt_version": args.prompt_version,
         "dry_run": args.dry_run,
         "enable_docs": args.enable_docs,
+        "grader": args.grader,
         "filters": {"only": args.only, "limit": args.limit},
         "estimated_llm_calls": est,
         "summary": summary,
