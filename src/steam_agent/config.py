@@ -13,7 +13,7 @@ from pathlib import Path
 from steam_mcp.config import load_env
 
 MODEL_ENV = "STEAM_AGENT_MODEL"
-DEFAULT_MODEL = "gemini-3.8-flash"
+DEFAULT_MODEL = "gemini-3.6-flash"  # 평가·시연 모델 (3.8은 2026-12-08 503, troubleshooting 17)
 
 PACKAGE_DIR = Path(__file__).resolve().parent
 PROMPTS_DIR = PACKAGE_DIR / "prompts"

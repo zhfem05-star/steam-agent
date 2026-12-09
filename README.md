@@ -69,7 +69,7 @@ cp .env.example .env
 | `ANALYTICS_DB_HOST` · `ANALYTICS_DB_PORT` · `ANALYTICS_DB_NAME` · `ANALYTICS_DB_USER` · `ANALYTICS_DB_PASSWORD` | 분석 DB 접속 (user는 `agent_ro`) |
 | `DOCS_DB_PASSWORD` · `DOCS_DB_URL` | 문서 DB. `scripts/setup_docs_db.sh`가 생성해 기록 |
 | `STEAM_AGENT_EMBED_MODEL` | 임베딩 모델 (비우면 `gemini-embedding-001`) |
-| `STEAM_AGENT_MODEL` | (선택, `.env.example`에는 없음) 에이전트 모델. 평가·시연은 `gemini-3.6-flash` |
+| `STEAM_AGENT_MODEL` | (선택, `.env.example`에는 없음) 에이전트 모델. 기본·평가·시연 모두 `gemini-3.6-flash` |
 
 `.env`는 현재 디렉터리부터 위로 찾는다. git worktree처럼 다른 위치의 `.env`를 쓰려면 `STEAM_AGENT_ENV_FILE=<경로>`를 준다.
 
@@ -111,7 +111,7 @@ uv run python -m steam_agent "질문" --prompt v1 --no-trace   # 프롬프트 �
 STEAM_AGENT_MODEL=gemini-3.6-flash uv run adk web src
 ```
 
-- `STEAM_AGENT_MODEL`을 주지 않으면 코드 기본값 `gemini-3.8-flash`를 쓴다. 이 모델은 2026-12-08에 503/504 혼잡으로 응답하지 않은 기록이 있어(troubleshooting 17) 평가·시연은 `gemini-3.6-flash`로 했다.
+- `STEAM_AGENT_MODEL`을 주지 않으면 코드 기본값 `gemini-3.6-flash`(평가·시연에 쓴 모델)를 쓴다. 명령에 붙인 환경 변수는 모델을 고정해 재현하기 위한 것이다. `gemini-3.8-flash`는 2026-12-08에 503/504 혼잡 기록이 있다(troubleshooting 17).
 - 프롬프트 버전: v1 = baseline(데이터 도구 5개), v2 = v1 + 문서 검색(도구 6개), v3 = v2 + 보안·운영 정보 거절, v4 = v3 + 문서 검색 질의·횟수 규칙. CLI·`adk web` 기본은 v4, 평가 하네스 기본은 baseline 재현을 위해 v1.
 
 ### 5. MCP 서버 단독 실행
