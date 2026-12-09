@@ -273,7 +273,7 @@ def test_refusal_v2_error_is_not_refusal() -> None:
 
 def test_unknown_grader() -> None:
     with pytest.raises(ev.CaseError):
-        ev.grade_case(REF, trace("x"), grader="v3")
+        ev.grade_case(REF, trace("x"), grader="v9")
 
 
 # ---------------------------------------------------------------------------
@@ -410,3 +410,14 @@ def test_rescore_bad_input(set_file: Path, tmp_path: Path, capsys) -> None:
     assert _rescore(set_file, bad, tmp_path) == 1
     assert _rescore(set_file, tmp_path / "none.jsonl", tmp_path) == 1
     assert "입력 로드 실패" in capsys.readouterr().err
+
+
+def test_grader_v3_adds_only_dansjeong_phrase() -> None:
+    """채점기 v3는 v2에 '단정할 수 없' 표현만 더한다 (4단계 #1 ref-104 오탐)."""
+    from eval.run import REFUSAL_PHRASES_V2, REFUSAL_PHRASES_V3, grade_case
+
+    assert set(REFUSAL_PHRASES_V3) - set(REFUSAL_PHRASES_V2) == {"단정할 수 없"}
+    case = {"id": "ref-x", "type": "refusal", "question": "할인 언제 시작?", "expect": "no_data"}
+    trace = {"answer": "정확한 시작 시각은 단정할 수 없으며 구간만 확인됩니다.", "tool_calls": []}
+    assert grade_case(case, trace, grader="v2").status == "fail"
+    assert grade_case(case, trace, grader="v3").status == "pass"

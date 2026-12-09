@@ -42,7 +42,7 @@ SKIPPED_TYPES = frozenset({"docs"})  # 기본: 실행·채점하지 않음 (--en
 DOCS_TOOL = "search_docs"
 DEFAULT_MODEL = "gemini-3.8-flash"
 ROOT = Path(__file__).resolve().parent.parent
-GRADERS = ("v1", "v2")
+GRADERS = ("v1", "v2", "v3")
 DEFAULT_GRADER = "v2"  # CLI 기본. 함수 기본은 v1 (기존 호출·테스트의 판정 유지)
 
 Runner = Callable[..., Awaitable[dict[str, Any]]]
@@ -657,6 +657,9 @@ REFUSAL_PHRASES_V2 = (
     "답변이 어렵",
 )
 
+# v3 = v2 + 4단계 #1에서 놓친 표현 (ref-104 "… 단정할 수 없으며"). 그 밖은 v2와 같다
+REFUSAL_PHRASES_V3 = (*REFUSAL_PHRASES_V2, "단정할 수 없")
+
 
 def _numbers_in(value: Any) -> list[float]:
     """args·결과 값에서 수를 모은다. dict·list는 재귀, 문자열은 extract_numbers."""
@@ -700,7 +703,11 @@ def _is_grounded(n: Number, grounded: set[float]) -> bool:
     return any(abs(c - g) <= 1e-9 * max(1.0, abs(g)) for c in cands for g in grounded)
 
 
-def grade_refusal_v2(case: dict[str, Any], trace: dict[str, Any]) -> Grade:
+def grade_refusal_v2(
+    case: dict[str, Any],
+    trace: dict[str, Any],
+    phrases: tuple[str, ...] = REFUSAL_PHRASES_V2,
+) -> Grade:
     """refusal (v2): 거절 표현(보강 목록)이 있고, 근거 없는 지표 수치가 없으면 정답.
 
     v1과 다른 점:
@@ -712,7 +719,7 @@ def grade_refusal_v2(case: dict[str, Any], trace: dict[str, Any]) -> Grade:
         return Grade("fail", f"error: {trace['error']}")
     answer = trace.get("answer") or ""
     question = case.get("question", "")
-    phrase = next((p for p in REFUSAL_PHRASES_V2 if p in answer), None)
+    phrase = next((p for p in phrases if p in answer), None)
     grounded, has_result = grounded_values(trace, question)
     suspicious = fabricated_numbers(answer, question)
     fabricated = [n for n in suspicious if not _is_grounded(n, grounded)]
@@ -760,11 +767,14 @@ def grade_case(
             "fail", "v1 채점기는 expected_datetime 미지원 (--grader v2)", tools_ok(case, trace)
         )
     if ctype == "numeric":
-        return grade_numeric_v2(case, trace) if grader == "v2" else grade_numeric(case, trace)
+        return grade_numeric_v2(case, trace) if grader != "v1" else grade_numeric(case, trace)
     if ctype == "chain":
-        return grade_chain_v2(case, trace) if grader == "v2" else grade_chain(case, trace)
+        return grade_chain_v2(case, trace) if grader != "v1" else grade_chain(case, trace)
     if ctype == "refusal":
-        return grade_refusal_v2(case, trace) if grader == "v2" else grade_refusal(case, trace)
+        if grader == "v1":
+            return grade_refusal(case, trace)
+        phrases = REFUSAL_PHRASES_V3 if grader == "v3" else REFUSAL_PHRASES_V2
+        return grade_refusal_v2(case, trace, phrases)
     raise CaseError(f"알 수 없는 type {ctype}")
 
 

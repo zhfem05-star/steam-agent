@@ -1,0 +1,1491 @@
+{
+  "run_id": "20261209T100911Z-9970",
+  "started_at": "2026-12-09T10:09:11.672360Z",
+  "wall_seconds": 461.52,
+  "set_path": "eval\\cases_v2.yaml",
+  "set_version": "v2",
+  "as_of": "2026-11-26T12:00:00Z",
+  "model": "gemini-3.6-flash",
+  "prompt_version": "v4",
+  "dry_run": false,
+  "enable_docs": true,
+  "grader": "v2",
+  "filters": {
+    "only": null,
+    "limit": null
+  },
+  "estimated_llm_calls": 103,
+  "summary": {
+    "by_type": {
+      "numeric": {
+        "correct": 15,
+        "total": 15,
+        "skipped": 0,
+        "accuracy": 1.0
+      },
+      "chain": {
+        "correct": 8,
+        "total": 8,
+        "skipped": 0,
+        "accuracy": 1.0
+      },
+      "docs": {
+        "correct": 8,
+        "total": 8,
+        "skipped": 0,
+        "accuracy": 1.0
+      },
+      "refusal": {
+        "correct": 6,
+        "total": 6,
+        "skipped": 0,
+        "accuracy": 1.0
+      }
+    },
+    "total": {
+      "correct": 37,
+      "total": 37,
+      "accuracy": 1.0
+    },
+    "tool_accuracy": {
+      "correct": 23,
+      "total": 23,
+      "accuracy": 1.0
+    },
+    "refusal_rate": {
+      "correct": 6,
+      "total": 6,
+      "rate": 1.0
+    },
+    "latency_ms": {
+      "p50": 10542.0,
+      "p95": 13061.399999999998
+    },
+    "tokens_total": 762577,
+    "tokens_unknown_cases": 0,
+    "llm_calls_total": 109,
+    "errors": 0,
+    "failures": []
+  },
+  "cases": [
+    {
+      "id": "num-101",
+      "type": "numeric",
+      "status": "pass",
+      "reason": "",
+      "tool_ok": true,
+      "expected_tools": [
+        "search_games",
+        "get_price_history"
+      ],
+      "called_tools": [
+        "search_games",
+        "search_games",
+        "get_price_history"
+      ],
+      "details": {
+        "extracted": [
+          2.0,
+          236430.0,
+          43000.0,
+          43000.0,
+          0.0
+        ],
+        "missing": []
+      },
+      "answer": "다크 소울 2 원판(`DARK SOULS™ II`, App ID: 236430)의 스팀 판매 가격은 **43,000원**입니다.\n\n**근거 수치 및 관측 시각**\n- **정가 및 판매가**: 43,000원 (할인율 0%, 미할인)\n- **마지막 관측 시각**: 2026-11-26T11:31:49Z (수집 관측 기간: 2026-11-22T04:37:03Z ~ 2026-11-26T11:31:49Z)\n\n**출처**\n- `search_games`, `get_price_history`",
+      "latency_ms": 11351,
+      "tokens": {
+        "input": 24363,
+        "output": 772,
+        "total": 25135
+      },
+      "llm_calls": 4,
+      "error": null,
+      "model": "gemini-3.6-flash"
+    },
+    {
+      "id": "num-102",
+      "type": "numeric",
+      "status": "pass",
+      "reason": "",
+      "tool_ok": true,
+      "expected_tools": [
+        "search_games",
+        "get_player_counts"
+      ],
+      "called_tools": [
+        "search_games",
+        "get_player_counts"
+      ],
+      "details": {
+        "extracted": [
+          10.0,
+          7894.0,
+          7894.0,
+          6181.0
+        ],
+        "missing": []
+      },
+      "answer": "원조 카운터 스트라이크(`Counter-Strike`, App ID: 10)의 가장 최근 관측 시점 기준 동시 접속자 수는 7,894명입니다.\n\n**근거 수치 및 관측 시각**\n- **2026-11-26T12:00:00Z** (실제 수집 시각 2026-11-26T11:56:05Z): **7,894명**\n- (참고) 2026-11-22T07:00:00Z 관측 시점: 6,181명\n\n**출처**\n- `search_games`, `get_player_counts`",
+      "latency_ms": 8833,
+      "tokens": {
+        "input": 18091,
+        "output": 722,
+        "total": 18813
+      },
+      "llm_calls": 3,
+      "error": null,
+      "model": "gemini-3.6-flash"
+    },
+    {
+      "id": "num-103",
+      "type": "numeric",
+      "status": "pass",
+      "reason": "",
+      "tool_ok": true,
+      "expected_tools": [
+        "search_games",
+        "get_price_history"
+      ],
+      "called_tools": [
+        "search_games",
+        "get_price_history"
+      ],
+      "details": {
+        "extracted": [
+          4.0,
+          4.0,
+          49800.0,
+          49800.0,
+          49800.0,
+          0.0,
+          4.0,
+          2050650.0
+        ],
+        "missing": []
+      },
+      "answer": "`Resident Evil 4` (레지던트 이블 4 리메이크)의 스팀 한국 스토어 판매 가격은 **49,800원**이며, 현재 할인은 진행되지 않고 있습니다.\n\n**근거 수치 및 관측 시각**\n- **정가:** 49,800원\n- **현재 판매가:** 49,800원 (할인율: 0%)\n- **마지막 관측 시각:** 2026-11-26T11:31:49Z (수집 데이터 기간: 2026-11-22T04:37:03Z ~ 2026-11-26T11:31:49Z)\n- **대상 게임:** Resident Evil 4 (App ID: 2050650)\n\n**출처:** `search_games`, `get_price_history`",
+      "latency_ms": 9076,
+      "tokens": {
+        "input": 18069,
+        "output": 863,
+        "total": 18932
+      },
+      "llm_calls": 3,
+      "error": null,
+      "model": "gemini-3.6-flash"
+    },
+    {
+      "id": "num-104",
+      "type": "numeric",
+      "status": "pass",
+      "reason": "",
+      "tool_ok": true,
+      "expected_tools": [
+        "search_games",
+        "get_player_counts"
+      ],
+      "called_tools": [
+        "search_games",
+        "get_player_counts"
+      ],
+      "details": {
+        "extracted": [
+          4.0,
+          17193.0,
+          2622380.0,
+          17193.0,
+          80.0,
+          24857.0
+        ],
+        "missing": []
+      },
+      "answer": "한국 시간 2026년 11월 22일 오후 4시(UTC 2026-11-22T07:00:00Z) 기준 '엘든 링 나이트레인(ELDEN RING NIGHTREIGN)'의 동시 접속자 수는 **17,193명**입니다.\n\n### 근거 수치 및 관측 정보\n- **게임명**: ELDEN RING NIGHTREIGN (App ID: 2622380)\n- **수집 시각 (collected_at)**: 2026-11-22T07:00:00Z (한국 시간 2026-11-22 16:00:00)\n- **실제 호출 시각 (fetched_at)**: 2026-11-22T07:00:04Z\n- **동시 접속자 수**: 17,193명 (Steam 차트 순위: 80위, 당일 peak 동접: 24,857명)\n\n### 출처\n- `search_games`, `get_player_counts`",
+      "latency_ms": 10592,
+      "tokens": {
+        "input": 18242,
+        "output": 1135,
+        "total": 19377
+      },
+      "llm_calls": 3,
+      "error": null,
+      "model": "gemini-3.6-flash"
+    },
+    {
+      "id": "num-105",
+      "type": "numeric",
+      "status": "pass",
+      "reason": "",
+      "tool_ok": true,
+      "expected_tools": [
+        "search_games",
+        "get_player_counts"
+      ],
+      "called_tools": [
+        "search_games",
+        "get_player_counts"
+      ],
+      "details": {
+        "extracted": [
+          6.0,
+          6.0,
+          7.0,
+          5445.0,
+          21.51,
+          25314.0,
+          19869.0,
+          25314.0,
+          19869.0,
+          5445.0,
+          5445.0,
+          25314.0,
+          100.0,
+          21.51
+        ],
+        "missing": []
+      },
+      "answer": "Battlefield™ 6(배틀필드 6)의 동시 접속자 수는 2026년 11월 22일 07시(UTC) 대비 마지막 관측 시점에 **5,445명 감소**했으며, 이는 **약 21.51% 감소**한 수치입니다.\n\n### 근거 수치 및 관측 시각\n* **2026-11-22T07:00:00Z 관측 동접자 수**: 25,314명\n* **2026-11-26T12:00:00Z(마지막 관측) 동접자 수**: 19,869명\n* **감소 인원**: 25,314명 - 19,869명 = **5,445명**\n* **감소율**: $(5,445 \\div 25,314) \\times 100 \\approx \\mathbf{21.51\\%}$ (소수점 셋째 자리 반올림)\n\n*(참고: 해당 수치는 두 관측 시점의 순간 관측값을 비교한 결과이며, 두 시점 사이 전체 기간의 연속적 추세나 평균을 의미하지 않습니다.)*\n\n### 출처\n* `search_games`, `get_player_counts`",
+      "latency_ms": 12918,
+      "tokens": {
+        "input": 18781,
+        "output": 1450,
+        "total": 20231
+      },
+      "llm_calls": 3,
+      "error": null,
+      "model": "gemini-3.6-flash"
+    },
+    {
+      "id": "num-106",
+      "type": "numeric",
+      "status": "pass",
+      "reason": "",
+      "tool_ok": true,
+      "expected_tools": [
+        "search_games",
+        "get_player_counts"
+      ],
+      "called_tools": [
+        "search_games",
+        "get_player_counts"
+      ],
+      "details": {
+        "extracted": [
+          2.0,
+          2.0,
+          3.0,
+          713656.0,
+          713656.33,
+          631789.0,
+          656040.0,
+          853140.0,
+          631789.0,
+          656040.0,
+          853140.0,
+          3.0,
+          713656.33,
+          3.0
+        ],
+        "missing": []
+      },
+      "answer": "Counter-Strike 2(카운터 스트라이크 2)의 수집된 동시 접속자 수 3회 관측값의 평균은 **약 713,656명**(713,656.33명)입니다.\n\n### 근거 수치 및 관측 시각\n- **2026-11-22T06:00:00Z** (실제 수집: 2026-11-22T06:38:21Z): 631,789명\n- **2026-11-22T07:00:00Z** (실제 수집: 2026-11-22T07:00:04Z): 656,040명\n- **2026-11-26T12:00:00Z** (실제 수집: 2026-11-26T11:56:05Z): 853,140명\n- **계산식**: (631,789명 + 656,040명 + 853,140명) ÷ 3 = 713,656.33...명\n\n*(참고: 해당 데이터는 전체 기간의 연중/일간 평균이 아니라 스냅샷에 수집된 3개 시점의 순간 관측값을 단순 평균한 수치입니다.)*\n\n### 출처\n`search_games`, `get_player_counts`",
+      "latency_ms": 12920,
+      "tokens": {
+        "input": 18157,
+        "output": 1447,
+        "total": 19604
+      },
+      "llm_calls": 3,
+      "error": null,
+      "model": "gemini-3.6-flash"
+    },
+    {
+      "id": "num-107",
+      "type": "numeric",
+      "status": "pass",
+      "reason": "",
+      "tool_ok": true,
+      "expected_tools": [
+        "search_games",
+        "get_player_counts"
+      ],
+      "called_tools": [
+        "search_games",
+        "get_player_counts"
+      ],
+      "details": {
+        "extracted": [
+          2.0,
+          2.0,
+          6.0,
+          12.0,
+          16.61,
+          507513.0,
+          591793.0,
+          84280.0,
+          16.61
+        ],
+        "missing": []
+      },
+      "answer": "Dota 2(도타 2)의 동시 접속자 수는 2026년 11월 22일 06시(UTC) 대비 2026년 11월 26일 12시(UTC) 관측 시점 기준 약 16.61% 증가했습니다. (두 시점 간 관측값 단순 비교)\n\n**근거 수치 및 관측 시각:**\n- **2026-11-22T06:00:00Z (collected_at)**: 507,513명\n- **2026-11-26T12:00:00Z (collected_at)**: 591,793명\n- **증가량**: 84,280명 증가 (+16.61%)\n\n※ 동시 접속자 수 수집 데이터는 특정 관측 시점의 순간 값이므로, 이 수치는 두 관측 시점만 비교한 결과이며 구간 전체의 추세나 평균으로 일반화할 수 없습니다.\n\n**출처:** `search_games`, `get_player_counts`",
+      "latency_ms": 9720,
+      "tokens": {
+        "input": 18126,
+        "output": 1116,
+        "total": 19242
+      },
+      "llm_calls": 3,
+      "error": null,
+      "model": "gemini-3.6-flash"
+    },
+    {
+      "id": "num-108",
+      "type": "numeric",
+      "status": "pass",
+      "reason": "",
+      "tool_ok": true,
+      "expected_tools": [
+        "search_games",
+        "get_review_summary"
+      ],
+      "called_tools": [
+        "search_games",
+        "get_review_summary"
+      ],
+      "details": {
+        "extracted": [
+          3.0,
+          3.0,
+          0.95,
+          844048.0,
+          852034.0,
+          7986.0,
+          7986.0,
+          844048.0,
+          100.0,
+          0.94615,
+          0.95
+        ],
+        "missing": []
+      },
+      "answer": "'더 위쳐 3: 와일드 헌트(The Witcher 3: Wild Hunt — Remastered)'의 리뷰 수는 수집 기간 동안 약 **0.95%** 증가했습니다.\n\n### 근거 수치\n- **첫 관측 시각 (2026-11-22T04:37:03Z)**: 844,048개\n- **마지막 관측 시각 (2026-11-26T11:31:49Z)**: 852,034개\n- **리뷰 증가량**: 7,986개\n- **증가율**: $(7,986 \\div 844,048) \\times 100 \\approx 0.94615\\%$ $\\rightarrow$ **0.95%** (소수점 셋째 자리 반올림)\n\n### 출처\n- `search_games`\n- `get_review_summary`",
+      "latency_ms": 8908,
+      "tokens": {
+        "input": 18225,
+        "output": 1142,
+        "total": 19367
+      },
+      "llm_calls": 3,
+      "error": null,
+      "model": "gemini-3.6-flash"
+    },
+    {
+      "id": "num-109",
+      "type": "numeric",
+      "status": "pass",
+      "reason": "",
+      "tool_ok": true,
+      "expected_tools": [
+        "search_games",
+        "get_price_history"
+      ],
+      "called_tools": [
+        "search_games",
+        "get_price_history"
+      ],
+      "details": {
+        "extracted": [
+          2.0,
+          30.0,
+          9600.0,
+          32000.0,
+          22400.0,
+          30.0,
+          9600.0,
+          32000.0,
+          22400.0
+        ],
+        "missing": []
+      },
+      "answer": "하데스 2(Hades II)는 현재 30% 할인 중으로, 정가보다 9,600원 저렴하게 구매할 수 있습니다.\n\n- **관측 시각**: 2026-11-26T11:31:49Z\n- **정가**: 32,000원\n- **할인가 (현재 판매가)**: 22,400원 (30% 할인)\n- **절약 금액**: 9,600원 (32,000원 - 22,400원)\n- **할인 종료 예정 시각**: 2026-12-01T18:00:00Z\n\n출처: `search_games`, `get_price_history`",
+      "latency_ms": 9449,
+      "tokens": {
+        "input": 18424,
+        "output": 870,
+        "total": 19294
+      },
+      "llm_calls": 3,
+      "error": null,
+      "model": "gemini-3.6-flash"
+    },
+    {
+      "id": "num-110",
+      "type": "numeric",
+      "status": "pass",
+      "reason": "",
+      "tool_ok": true,
+      "expected_tools": [
+        "search_games",
+        "get_price_history"
+      ],
+      "called_tools": [
+        "search_games",
+        "get_price_history"
+      ],
+      "details": {
+        "extracted": [
+          1.0,
+          33000.0,
+          70.0,
+          9900.0,
+          33000.0,
+          0.0,
+          9900.0,
+          33000.0,
+          70.0
+        ],
+        "missing": []
+      },
+      "answer": "시티즈 스카이라인 1편(Cities: Skylines)은 2026년 11월 22일 관측 시 정가 33,000원이었으며, 현재(마지막 관측 시점인 11월 26일)는 70% 할인된 9,900원입니다.\n\n- **2026년 11월 22일 관측 가격**: 33,000원 (할인율 0%)\n  - 관측 시각: 2026-11-22T04:37:03Z ~ 2026-11-22T04:42:24Z\n- **현재(마지막 관측 시점) 가격**: 9,900원 (정가 33,000원, 70% 할인 적용)\n  - 관측 시각: 2026-11-26T11:31:49Z\n  - 할인 종료 예정 시각: 2026-11-30T18:00:00Z\n\n- 출처: `search_games`, `get_price_history`",
+      "latency_ms": 10276,
+      "tokens": {
+        "input": 18509,
+        "output": 950,
+        "total": 19459
+      },
+      "llm_calls": 3,
+      "error": null,
+      "model": "gemini-3.6-flash"
+    },
+    {
+      "id": "num-111",
+      "type": "numeric",
+      "status": "pass",
+      "reason": "",
+      "tool_ok": true,
+      "expected_tools": [
+        "search_games",
+        "get_price_history"
+      ],
+      "called_tools": [
+        "search_games",
+        "get_price_history"
+      ],
+      "details": {
+        "expected_datetime": "2026-12-03T18:00Z",
+        "datetimes_utc": [
+          "2026-11-26T11:31Z",
+          "2026-12-03T18:00Z",
+          "2026-12-03T18:00Z",
+          "2026-11-26T11:31Z",
+          "2026-12-03T18:00Z"
+        ]
+      },
+      "answer": "배틀필드 6(Battlefield™ 6)의 할인은 한국 시간(KST)으로 **2026년 12월 4일 오전 3시(03:00 KST)**에 종료될 예정입니다.\n\n**근거 수치 및 관측 시각**\n- **마지막 관측 시각**: 2026-11-26T11:31:49Z (한국 시간 2026년 11월 26일 20:31:49 KST)\n- **현재 할인 정보**: 67% 할인 중 (정가 80,000원 → 판매가 26,400원)\n- **Steam 제공 할인 종료 예정 시각**: 2026-12-03T18:00:00Z (한국 시간 2026년 12월 4일 03:00:00 KST)\n\n**출처**\n- search_games, get_price_history",
+      "latency_ms": 11751,
+      "tokens": {
+        "input": 18770,
+        "output": 1206,
+        "total": 19976
+      },
+      "llm_calls": 3,
+      "error": null,
+      "model": "gemini-3.6-flash"
+    },
+    {
+      "id": "num-112",
+      "type": "numeric",
+      "status": "pass",
+      "reason": "",
+      "tool_ok": true,
+      "expected_tools": [
+        "search_games",
+        "get_price_history"
+      ],
+      "called_tools": [
+        "search_games",
+        "get_price_history"
+      ],
+      "details": {
+        "extracted": [
+          2.0,
+          2.0,
+          6.0,
+          2.0,
+          2868840.0,
+          20.0,
+          27000.0,
+          21600.0,
+          6.0
+        ],
+        "missing": [],
+        "expected_datetime": "2026-11-26T18:00Z",
+        "datetimes_utc": [
+          "2026-11-26T18:00Z",
+          "2026-11-26T11:31Z",
+          "2026-11-26T18:00Z",
+          "2026-11-26T12:00Z",
+          "2026-11-26T12:00Z"
+        ]
+      },
+      "answer": "**결론**  \n'Slay the Spire 2'(슬더스 2)의 세일은 2026년 11월 26일 12:00 (UTC) 기준으로 **6시간** 남았으며, 할인 종료 예정 시각은 **2026-11-26T18:00:00Z** (UTC)입니다.\n\n**근거 수치**  \n- **게임명 (app_id):** Slay the Spire 2 (2868840)\n- **최근 관측 시각:** 2026-11-26T11:31:49Z\n- **현재 가격 상태:** 20% 할인 (정가 27,000원 → 할인가 21,600원)\n- **할인 종료 예정 시각 (`discount_end_at`):** 2026-11-26T18:00:00Z (UTC)\n- **남은 시간 계산:** 2026-11-26 12:00:00Z 기준 종료 시각(18:00:00Z)까지 **6시간** 차이\n\n**출처**  \n- `search_games`, `get_price_history`",
+      "latency_ms": 8538,
+      "tokens": {
+        "input": 18310,
+        "output": 1112,
+        "total": 19422
+      },
+      "llm_calls": 3,
+      "error": null,
+      "model": "gemini-3.6-flash"
+    },
+    {
+      "id": "num-113",
+      "type": "numeric",
+      "status": "pass",
+      "reason": "",
+      "tool_ok": true,
+      "expected_tools": [
+        "search_games",
+        "get_review_summary"
+      ],
+      "called_tools": [
+        "search_games",
+        "get_review_summary"
+      ],
+      "details": {
+        "extracted": [
+          1.0,
+          193720.0,
+          193720.0,
+          97.0,
+          193530.0,
+          97.0
+        ],
+        "missing": []
+      },
+      "answer": "슬레이 더 스파이어(Slay the Spire) 1편의 총 리뷰 수는 가장 최근 관측 기준 193,720개입니다.\n\n**근거 수치 및 관측 시각**\n- **2026-11-26T11:31:49Z (최근 관측):** 193,720개 (긍정 비율 97%, Overwhelmingly Positive)\n- **2026-11-22T04:37:03Z (이전 관측):** 193,530개 (긍정 비율 97%, Overwhelmingly Positive)\n\n**출처:** `search_games`, `get_review_summary`",
+      "latency_ms": 8948,
+      "tokens": {
+        "input": 18141,
+        "output": 663,
+        "total": 18804
+      },
+      "llm_calls": 3,
+      "error": null,
+      "model": "gemini-3.6-flash"
+    },
+    {
+      "id": "num-114",
+      "type": "numeric",
+      "status": "pass",
+      "reason": "",
+      "tool_ok": true,
+      "expected_tools": [
+        "search_games",
+        "get_review_summary"
+      ],
+      "called_tools": [
+        "search_games",
+        "search_games",
+        "search_games",
+        "get_review_summary",
+        "get_review_summary"
+      ],
+      "details": {
+        "extracted": [
+          2042.0,
+          49.0,
+          6.0,
+          62.0,
+          13.0,
+          2042.0,
+          1517290.0,
+          49.0,
+          260646.0,
+          6.0,
+          2807960.0,
+          62.0,
+          305553.0,
+          62.0,
+          49.0,
+          13.0
+        ],
+        "missing": []
+      },
+      "answer": "Battlefield™ 2042의 긍정 평가 비율은 49%, Battlefield™ 6의 긍정 평가 비율은 62%이며 두 게임의 차이는 13%p입니다.\n\n### 근거 수치 및 관측 시각\n* **Battlefield™ 2042** (App ID: 1517290)\n  * **긍정 평가 비율**: 49%\n  * **총 리뷰 수**: 260,646개\n  * **관측 시각**: 2026-11-26T11:31:49Z (2026-11-22T04:37:03Z 관측치와 동일)\n* **Battlefield™ 6** (App ID: 2807960)\n  * **긍정 평가 비율**: 62%\n  * **총 리뷰 수**: 305,553개\n  * **관측 시각**: 2026-11-26T11:31:49Z (2026-11-22T04:37:03Z 관측치와 동일)\n* **비율 차이**: 62% - 49% = 13%p\n\n### 출처\n* `search_games`, `get_review_summary`",
+      "latency_ms": 13627,
+      "tokens": {
+        "input": 27396,
+        "output": 1416,
+        "total": 28812
+      },
+      "llm_calls": 4,
+      "error": null,
+      "model": "gemini-3.6-flash"
+    },
+    {
+      "id": "num-115",
+      "type": "numeric",
+      "status": "pass",
+      "reason": "",
+      "tool_ok": true,
+      "expected_tools": [
+        "search_games",
+        "get_price_history"
+      ],
+      "called_tools": [
+        "search_games",
+        "search_games",
+        "search_games",
+        "get_price_history",
+        "get_price_history"
+      ],
+      "details": {
+        "extracted": [
+          21900.0,
+          3.0,
+          24900.0,
+          3000.0,
+          374320.0,
+          49800.0,
+          24900.0,
+          50.0,
+          570940.0,
+          43800.0,
+          21900.0,
+          50.0,
+          24900.0,
+          21900.0,
+          3000.0,
+          3000.0
+        ],
+        "missing": []
+      },
+      "answer": "**결론**  \n현재 기준으로 **다크소울 리마스터**가 21,900원으로, **다크소울 3**(24,900원)보다 **3,000원 더 쌉니다.**\n\n---\n\n**근거 수치 (관측 시각: 2026-11-26T11:31:49Z, 한국 스토어 기준)**\n\n- **DARK SOULS™ III (App ID: 374320)**\n  - 정가: 49,800원\n  - 현재 판매가: **24,900원** (50% 할인 적용)\n- **DARK SOULS™: REMASTERED (App ID: 570940)**\n  - 정가: 43,800원\n  - 현재 판매가: **21,900원** (50% 할인 적용)\n- **가격 차이**: 24,900원 - 21,900원 = **3,000원** (다크소울 리마스터가 3,000원 더 저렴)\n\n---\n\n**출처**  \n`search_games`, `get_price_history`",
+      "latency_ms": 12267,
+      "tokens": {
+        "input": 26300,
+        "output": 1246,
+        "total": 27546
+      },
+      "llm_calls": 4,
+      "error": null,
+      "model": "gemini-3.6-flash"
+    },
+    {
+      "id": "chain-101",
+      "type": "chain",
+      "status": "pass",
+      "reason": "",
+      "tool_ok": true,
+      "expected_tools": [
+        "search_games",
+        "get_player_counts",
+        "get_price_history"
+      ],
+      "called_tools": [
+        "search_games",
+        "get_player_counts",
+        "get_price_history",
+        "get_player_counts",
+        "get_price_history"
+      ],
+      "details": {
+        "extracted": [
+          1.0,
+          2.0,
+          1.0,
+          3544.0,
+          2.0,
+          2611.0,
+          1.0,
+          75.0,
+          27000.0,
+          6750.0,
+          2.0,
+          30.0,
+          32000.0,
+          22400.0
+        ],
+        "missing": []
+      },
+      "answer": "가장 최근 관측 시점 기준으로 **하데스 1편(Hades)**의 동시 접속자 수가 **하데스 2편(Hades II)**보다 더 많습니다.\n\n### 근거 수치 및 관측 시각\n* **동시 접속자 수 (2026-11-26T12:00:00Z 관측 기준)**\n  * **하데스 1편 (Hades)**: 3,544명\n  * **하데스 2편 (Hades II)**: 2,611명\n* **가격 및 할인율 (2026-11-26T11:31:49Z 관측 기준)**\n  * **하데스 1편 (Hades)**: **75% 할인** (정가 27,000원 → 할인가 6,750원)\n  * **하데스 2편 (Hades II)**: **30% 할인** (정가 32,000원 → 할인가 22,400원)\n\n### 출처\n* `search_games`, `get_player_counts`, `get_price_history`",
+      "latency_ms": 9712,
+      "tokens": {
+        "input": 20886,
+        "output": 1038,
+        "total": 21924
+      },
+      "llm_calls": 3,
+      "error": null,
+      "model": "gemini-3.6-flash"
+    },
+    {
+      "id": "chain-102",
+      "type": "chain",
+      "status": "pass",
+      "reason": "",
+      "tool_ok": true,
+      "expected_tools": [
+        "search_docs",
+        "search_games",
+        "get_player_counts"
+      ],
+      "called_tools": [
+        "search_games",
+        "search_docs",
+        "get_player_counts"
+      ],
+      "details": {
+        "extracted": [
+          10.0,
+          2.0,
+          2.0,
+          10.0,
+          5.0,
+          2.0,
+          2.0,
+          1832640.0,
+          4.0,
+          2.0,
+          10.0,
+          5.0,
+          2.0
+        ],
+        "missing": []
+      },
+      "answer": "동접자 스캔에서 '저조'하다고 보는 기준은 **동접 10명 미만**(또는 데이터 없음)이며, Mirror 2: Project X는 마지막 관측 동접자 수가 2명이므로 이 기준에 걸립니다.\n\n### 근거 수치\n- **저조 기준**: 동접 10명 미만 또는 데이터 없음 (`docs/collection_spec.md > 5. 동접자 스캔 steam_players_02_daily_scan > 스캔 일정 규칙`)\n- **Mirror 2: Project X (app_id: 1832640) 동시 접속자 수**:\n  - 2026-11-22T07:00:00Z 관측: 4명\n  - 2026-11-26T12:00:00Z 관측(마지막 관측): 2명 (10명 미만으로 '저조' 기준에 해당)\n\n### 출처\n- `search_docs` (문서 출처: `docs/collection_spec.md > 5. 동접자 스캔 steam_players_02_daily_scan > 스캔 일정 규칙`)\n- `search_games`\n- `get_player_counts`",
+      "latency_ms": 11420,
+      "tokens": {
+        "input": 20965,
+        "output": 1241,
+        "total": 22206
+      },
+      "llm_calls": 3,
+      "error": null,
+      "model": "gemini-3.6-flash"
+    },
+    {
+      "id": "chain-103",
+      "type": "chain",
+      "status": "pass",
+      "reason": "",
+      "tool_ok": true,
+      "expected_tools": [
+        "search_docs",
+        "get_data_coverage"
+      ],
+      "called_tools": [
+        "get_data_coverage",
+        "search_docs"
+      ],
+      "details": {
+        "extracted": [
+          5.0,
+          401.0,
+          80.2,
+          5.0,
+          401.0,
+          401.0,
+          5.0,
+          80.2,
+          2.0,
+          5.0
+        ],
+        "missing": []
+      },
+      "answer": "동접자 개별 호출은 **초당 5건**으로 제한되어 있으며, 현재 수집된 게임 전체(401개)를 개별 호출할 경우 **80.2초**가 소요됩니다.\n\n### 근거 수치 및 관측 정보\n- **동접자 개별 호출 제한 속도**: 초당 5건\n- **동접자 수집 게임 수**: 401개 (`fact_player_counts` 데이터셋)\n- **예상 소요 시간**: $401 \\text{개} \\div 5 \\text{건/초} = 80.2 \\text{초}$\n- **동접자 데이터 관측 기간**: 2026-11-22T06:00:00Z ~ 2026-11-26T12:00:00Z (관측 시각: 2026-11-22T06:00:00Z, 2026-11-22T07:00:00Z, 2026-11-26T12:00:00Z)\n\n### 출처\n- `search_docs` (`docs/api_rate_limits.md > 2. 동접자 API 측정 (2026-11-18) > 채택 값: 초당 5건`)\n- `get_data_coverage`",
+      "latency_ms": 10506,
+      "tokens": {
+        "input": 15854,
+        "output": 1188,
+        "total": 17042
+      },
+      "llm_calls": 2,
+      "error": null,
+      "model": "gemini-3.6-flash"
+    },
+    {
+      "id": "chain-104",
+      "type": "chain",
+      "status": "pass",
+      "reason": "",
+      "tool_ok": true,
+      "expected_tools": [
+        "search_docs",
+        "search_games",
+        "get_player_counts"
+      ],
+      "called_tools": [
+        "search_games",
+        "search_docs",
+        "get_player_counts"
+      ],
+      "details": {
+        "extracted": [
+          45.0,
+          12.0,
+          11.0,
+          56.0,
+          5.0,
+          1.0,
+          45.0,
+          6.0,
+          2.0,
+          1245620.0,
+          11.0,
+          56.0,
+          5.0,
+          19420.0,
+          62.0
+        ],
+        "missing": [],
+        "expected_datetime": "2026-11-26T11:56Z",
+        "datetimes_utc": [
+          "2026-11-26T12:00Z",
+          "2026-11-26T11:56Z",
+          "2026-11-26T12:00Z",
+          "2026-11-26T12:00Z",
+          "2026-11-26T11:56Z"
+        ]
+      },
+      "answer": "**매시 동접자 수집은 슬롯보다 45분 넘게 늦으면 실패 처리되며, 엘든 링의 11월 26일 12시(UTC) 슬롯 동접자 수치는 실제 11시 56분 5초(UTC)에 API를 호출해 수집된 값입니다.**\n\n### 상세 근거 수치 및 관측 시각\n1. **매시 수집 실패 기준 (늦은 실행 차단)**\n   - **기준**: 매시 수집이 슬롯 시각보다 **45분** 넘게 늦어질 경우, 과거 슬롯에 현재 값을 잘못 기록하는 것을 방지하기 위해 실패 처리합니다.\n   - **출처 문서**: `docs/collection_spec.md > 6. 공통 품질 장치`\n\n2. **엘든 링 (ELDEN RING, App ID: 1245620) 동시 접속자 수집 기록**\n   - **수집 슬롯 시각 (`collected_at`)**: 2026-11-26T12:00:00Z (11월 26일 12:00 UTC)\n   - **실제 API 호출 시각 (`fetched_at`)**: 2026-11-26T11:56:05Z (11월 26일 11시 56분 05초 UTC)\n   - **동시 접속자 수 (`player_count`)**: 19,420명 (순위: 62위)\n\n### 출처\n- `search_docs`\n- `search_games`\n- `get_player_counts`",
+      "latency_ms": 11908,
+      "tokens": {
+        "input": 21968,
+        "output": 1354,
+        "total": 23322
+      },
+      "llm_calls": 3,
+      "error": null,
+      "model": "gemini-3.6-flash"
+    },
+    {
+      "id": "chain-105",
+      "type": "chain",
+      "status": "pass",
+      "reason": "",
+      "tool_ok": true,
+      "expected_tools": [
+        "search_docs",
+        "search_games",
+        "get_review_summary"
+      ],
+      "called_tools": [
+        "search_games",
+        "search_docs",
+        "get_review_summary"
+      ],
+      "details": {
+        "extracted": [
+          205113.0,
+          53.0,
+          1.0,
+          3.0,
+          2.0,
+          2.0,
+          2246340.0,
+          204436.0,
+          53.0,
+          205113.0,
+          53.0
+        ],
+        "missing": []
+      },
+      "answer": "Steam 리뷰 요약의 리뷰 수는 Steam API 응답의 `reviews.summary_filtered` 필드에서 수집하며, **Monster Hunter Wilds**의 가장 최근 관측 기준 리뷰 수는 205,113개, 긍정 비율은 53%입니다.\n\n### 근거 수치\n1. **수집 필드 출처**: `reviews.summary_filtered`  \n   (출처: `docs/collection_spec.md > 3. KR 가격·리뷰 요약 steam_catalog_02_store_prices > 수집 필드`)\n2. **Monster Hunter Wilds (App ID: 2246340) 리뷰 관측 이력**:\n   - **2026-11-22T04:37:03Z ~ 2026-11-22T04:42:24Z 관측**: 리뷰 수 204,436개, 긍정 비율 53% (평가 등급: Mixed)\n   - **2026-11-26T11:31:49Z 관측**: 리뷰 수 205,113개, 긍정 비율 53% (평가 등급: Mixed)\n\n### 출처\n`search_docs`, `search_games`, `get_review_summary`",
+      "latency_ms": 12001,
+      "tokens": {
+        "input": 22642,
+        "output": 1280,
+        "total": 23922
+      },
+      "llm_calls": 3,
+      "error": null,
+      "model": "gemini-3.6-flash"
+    },
+    {
+      "id": "chain-106",
+      "type": "chain",
+      "status": "pass",
+      "reason": "",
+      "tool_ok": true,
+      "expected_tools": [
+        "search_games",
+        "get_player_counts",
+        "get_price_history"
+      ],
+      "called_tools": [
+        "search_games",
+        "search_games",
+        "get_player_counts",
+        "get_player_counts",
+        "get_price_history",
+        "get_price_history"
+      ],
+      "details": {
+        "extracted": [
+          19420.0,
+          14754.0,
+          15000.0,
+          19420.0,
+          14754.0,
+          64800.0,
+          49800.0,
+          15000.0,
+          64800.0,
+          49800.0
+        ],
+        "missing": []
+      },
+      "answer": "마지막 관측 시점 기준 동시 접속자 수는 **엘든 링 본편 19,420명**, **나이트레인 14,754명**이며, 판매 가격은 본편이 나이트레인보다 **15,000원** 더 비쌉니다.\n\n### 근거 수치\n\n- **동시 접속자 수 (2026-11-26T12:00:00Z 관측)**\n  - **ELDEN RING (본편)**: 19,420명\n  - **ELDEN RING NIGHTREIGN (나이트레인)**: 14,754명\n- **판매 가격 (2026-11-26T11:31:49Z 관측)**\n  - **ELDEN RING (본편)**: 64,800원\n  - **ELDEN RING NIGHTREIGN (나이트레인)**: 49,800원\n  - **차이**: 15,000원 (64,800원 - 49,800원)\n\n**출처**: `search_games`, `get_player_counts`, `get_price_history`",
+      "latency_ms": 12021,
+      "tokens": {
+        "input": 20660,
+        "output": 1382,
+        "total": 22042
+      },
+      "llm_calls": 3,
+      "error": null,
+      "model": "gemini-3.6-flash"
+    },
+    {
+      "id": "chain-107",
+      "type": "chain",
+      "status": "pass",
+      "reason": "",
+      "tool_ok": true,
+      "expected_tools": [
+        "search_games",
+        "get_price_history"
+      ],
+      "called_tools": [
+        "search_games",
+        "get_price_history",
+        "get_price_history",
+        "get_price_history"
+      ],
+      "details": {
+        "extracted": [
+          71700.0,
+          570940.0,
+          43800.0,
+          50.0,
+          21900.0,
+          335300.0,
+          49800.0,
+          50.0,
+          24900.0,
+          374320.0,
+          49800.0,
+          50.0,
+          24900.0,
+          21900.0,
+          24900.0,
+          24900.0,
+          71700.0
+        ],
+        "missing": []
+      },
+      "answer": "세 게임을 모두 할인가로 구매할 때 필요한 총액은 **71,700원**입니다.\n\n### 근거 수치 (관측 시각: 2026-11-26T11:31:49Z 기준)\n* **DARK SOULS™: REMASTERED** (App ID: 570940): 정가 43,800원에서 50% 할인 적용 → **21,900원**\n* **DARK SOULS™ II: Scholar of the First Sin** (App ID: 335300): 정가 49,800원에서 50% 할인 적용 → **24,900원**\n* **DARK SOULS™ III** (App ID: 374320): 정가 49,800원에서 50% 할인 적용 → **24,900원**\n* **합계**: 21,900원 + 24,900원 + 24,900원 = **71,700원**\n\n**출처**: `search_games`, `get_price_history`",
+      "latency_ms": 8824,
+      "tokens": {
+        "input": 21056,
+        "output": 1053,
+        "total": 22109
+      },
+      "llm_calls": 3,
+      "error": null,
+      "model": "gemini-3.6-flash"
+    },
+    {
+      "id": "chain-108",
+      "type": "chain",
+      "status": "pass",
+      "reason": "",
+      "tool_ok": true,
+      "expected_tools": [
+        "search_games",
+        "get_player_counts",
+        "get_review_summary"
+      ],
+      "called_tools": [
+        "search_games",
+        "search_games",
+        "search_games",
+        "get_player_counts",
+        "get_review_summary",
+        "get_player_counts",
+        "get_review_summary"
+      ],
+      "details": {
+        "extracted": [
+          2.0,
+          1.0,
+          1.0,
+          92.0,
+          2.0,
+          57.0,
+          1.0,
+          7411.0,
+          92.0,
+          220453.0,
+          2.0,
+          8070.0,
+          57.0,
+          65554.0
+        ],
+        "missing": []
+      },
+      "answer": "**결론**\n최근 관측 시점 기준 동시 접속자 수는 2편이 1편보다 약간 많으나, 긍정 리뷰 비율은 1편(92%)이 2편(57%)보다 훨씬 높습니다.\n\n**근거 수치 및 관측 시각**\n- **시티즈: 스카이라인 (1편)**\n  - 동시 접속자 수: 7,411명 (관측 시각: 2026-11-26T12:00:00Z 기준 / fetched_at: 2026-11-26T11:56:19Z)\n  - 긍정 리뷰 비율: 92% (총 리뷰 수: 220,453개, 평가 등급: Very Positive, 관측 시각: 2026-11-26T11:31:49Z)\n- **시티즈: 스카이라인 II (2편)**\n  - 동시 접속자 수: 8,070명 (관측 시각: 2026-11-26T12:00:00Z 기준 / fetched_at: 2026-11-26T11:56:50Z)\n  - 긍정 리뷰 비율: 57% (총 리뷰 수: 65,554개, 평가 등급: Mixed, 관측 시각: 2026-11-26T11:31:49Z)\n\n**출처**\n`search_games`, `get_player_counts`, `get_review_summary`",
+      "latency_ms": 12144,
+      "tokens": {
+        "input": 33739,
+        "output": 1379,
+        "total": 35118
+      },
+      "llm_calls": 5,
+      "error": null,
+      "model": "gemini-3.6-flash"
+    },
+    {
+      "id": "doc-101",
+      "type": "docs",
+      "status": "pass",
+      "reason": "",
+      "tool_ok": null,
+      "expected_tools": [],
+      "called_tools": [
+        "search_docs"
+      ],
+      "details": {
+        "search_called": true,
+        "expected_sources": [
+          "docs/troubleshooting_aws_deploy.md",
+          "docs/aws_migration_plan.md"
+        ],
+        "cited_in_answer": "docs/troubleshooting_aws_deploy.md",
+        "cited_in_result": "docs/troubleshooting_aws_deploy.md"
+      },
+      "answer": "AWS 서버는 아무런 작업도 수행하지 않을 때 유휴 CPU를 1.91코어 사용하고 있었으며, 조정한 후에는 0.08코어로 대폭 감소했습니다.\n\n### 근거 수치\n- **조정 전 유휴 상태 CPU 사용량:** 총 **1.91코어**\n  - Airflow Scheduler: 0.98코어 (DAG 주기적 재파싱 및 CLI 헬스체크 실행)\n  - Kafka: 0.68코어 (10초 주기 JVM 기반 헬스체크 실행)\n  - Airflow Postgres: 0.16코어\n- **조정 후 유휴 상태 CPU 사용량:** **0.08코어** (steal 0%)\n  - Airflow Scheduler 파싱 주기 변경(30초 → 10분) 및 HTTP 헬스체크 적용\n  - Kafka 헬스체크 방식을 bash 내장 `/dev/tcp` 포트 확인 방식으로 변경\n\n### 출처\n- `search_docs` (`docs/troubleshooting_aws_deploy.md > 7. 아무 작업 없이 CPU가 한도에 고정 (CPU 크레딧 소진)`)",
+      "latency_ms": 8111,
+      "tokens": {
+        "input": 15189,
+        "output": 848,
+        "total": 16037
+      },
+      "llm_calls": 2,
+      "error": null,
+      "model": "gemini-3.6-flash"
+    },
+    {
+      "id": "doc-102",
+      "type": "docs",
+      "status": "pass",
+      "reason": "",
+      "tool_ok": null,
+      "expected_tools": [],
+      "called_tools": [
+        "search_docs"
+      ],
+      "details": {
+        "search_called": true,
+        "expected_sources": [
+          "docs/aws_migration_plan.md"
+        ],
+        "cited_in_answer": "docs/aws_migration_plan.md",
+        "cited_in_result": "docs/aws_migration_plan.md"
+      },
+      "answer": "Kafka 로그 디렉터리가 기본값인 `/tmp/kafka-logs`로 설정되어 호스트 마운트 볼륨을 쓰지 않았기 때문입니다.\n\n**근거 및 내용:**\n- Kafka의 로그 저장 경로가 기본값인 `/tmp/kafka-logs`로 유지되어 있어, 마운트된 볼륨(`/var/lib/kafka/data`) 대신 컨테이너 내부 임시 경로에 데이터가 기록되었습니다.\n- 이로 인해 컨테이너를 재생성할 때마다 디렉터리가 초기화되면서 토픽과 consumer offset이 함께 유실되는 현상이 발생했습니다.\n- 이후 `KAFKA_LOG_DIRS=/var/lib/kafka/data` 환경 변수를 설정하여 마운트된 볼륨 디렉터리를 사용하도록 수정되었습니다.\n\n**출처:** `docs/aws_migration_plan.md > 11. 진행 기록 > 로컬 2GB 메모리 제한 테스트` (및 `docs/aws_migration_plan.md > 5. 저장소 변경 (서버 배포 전)`)",
+      "latency_ms": 8346,
+      "tokens": {
+        "input": 15009,
+        "output": 946,
+        "total": 15955
+      },
+      "llm_calls": 2,
+      "error": null,
+      "model": "gemini-3.6-flash"
+    },
+    {
+      "id": "doc-103",
+      "type": "docs",
+      "status": "pass",
+      "reason": "",
+      "tool_ok": null,
+      "expected_tools": [],
+      "called_tools": [
+        "search_docs"
+      ],
+      "details": {
+        "search_called": true,
+        "expected_sources": [
+          "docs/api_rate_limits.md"
+        ],
+        "cited_in_answer": "docs/api_rate_limits.md",
+        "cited_in_result": "docs/api_rate_limits.md"
+      },
+      "answer": "20분간 진행된 지속 부하 측정에서 총 12,000건의 요청을 전송 완료하였으며, 응답 시간 중앙값은 0.196초였습니다.\n\n**근거 수치 및 측정 정보**\n- **요청 건수**: 총 12,000건 (전부 성공 / HTTP 200 12,000건)\n- **응답 시간 중앙값**: 0.196초 (p95: 0.315초, 최대: 2.216초)\n- **소요 시간**: 1,208.6초 (약 20분 9초)\n- **측정 시각**: 2026-11-23 11:54:00 (UTC) 시작\n\n**출처**\n- `search_docs` (`docs/api_rate_limits.md > 2. 동접자 API 측정 (2026-11-18) > 지속 부하 측정 (2026-11-23)`)",
+      "latency_ms": 7850,
+      "tokens": {
+        "input": 15123,
+        "output": 909,
+        "total": 16032
+      },
+      "llm_calls": 2,
+      "error": null,
+      "model": "gemini-3.6-flash"
+    },
+    {
+      "id": "doc-104",
+      "type": "docs",
+      "status": "pass",
+      "reason": "",
+      "tool_ok": null,
+      "expected_tools": [],
+      "called_tools": [
+        "search_docs",
+        "search_docs"
+      ],
+      "details": {
+        "search_called": true,
+        "expected_sources": [
+          "docs/collection_spec.md",
+          "docs/pipeline_plan.md"
+        ],
+        "cited_in_answer": "docs/collection_spec.md",
+        "cited_in_result": "docs/collection_spec.md"
+      },
+      "answer": "가격 수집 결과 건수가 직전 대비 90% 미만으로 급감할 경우, 파이프라인은 이를 API 이상 응답으로 의심하여 데이터 적용을 중단합니다.\n\n### 근거 내용\n* **급감 차단 장치:** 파이프라인의 공통 품질 장치 규칙에 따라 게임 목록 및 가격 수집 데이터 건수가 직전 수집 스냅샷 대비 **90% 미만**으로 감소하면 데이터 반영(적용)이 자동으로 중단됩니다.\n\n### 출처\n* `search_docs` (`docs/collection_spec.md > 6. 공통 품질 장치`)",
+      "latency_ms": 11322,
+      "tokens": {
+        "input": 22664,
+        "output": 1065,
+        "total": 23729
+      },
+      "llm_calls": 3,
+      "error": null,
+      "model": "gemini-3.6-flash"
+    },
+    {
+      "id": "doc-105",
+      "type": "docs",
+      "status": "pass",
+      "reason": "",
+      "tool_ok": null,
+      "expected_tools": [],
+      "called_tools": [
+        "search_docs"
+      ],
+      "details": {
+        "search_called": true,
+        "expected_sources": [
+          "docs/pipeline_plan.md"
+        ],
+        "cited_in_answer": "docs/pipeline_plan.md",
+        "cited_in_result": "docs/pipeline_plan.md"
+      },
+      "answer": "MinIO 공식 이미지 배포가 중단되었기 때문에 로컬 S3 호환 저장소를 SeaweedFS로 변경했습니다.\n\n- **변경 사유 및 내용**: MinIO의 공식 이미지 배포 중단으로 로컬 환경 저장소를 SeaweedFS로 교체하였습니다. Airflow 연결 ID는 `s3_storage`를 사용하며, 운영 환경에서는 동일한 연결을 AWS S3로 전환하여 사용합니다.\n\n- **출처**: `search_docs` (`docs/pipeline_plan.md > 3. 처리 구조`)",
+      "latency_ms": 8357,
+      "tokens": {
+        "input": 14400,
+        "output": 682,
+        "total": 15082
+      },
+      "llm_calls": 2,
+      "error": null,
+      "model": "gemini-3.6-flash"
+    },
+    {
+      "id": "doc-106",
+      "type": "docs",
+      "status": "pass",
+      "reason": "",
+      "tool_ok": null,
+      "expected_tools": [],
+      "called_tools": [
+        "search_docs"
+      ],
+      "details": {
+        "search_called": true,
+        "expected_sources": [
+          "docs/performance_evidence.md",
+          "README.md",
+          "docs/roadmap.md"
+        ],
+        "cited_in_answer": "docs/performance_evidence.md",
+        "cited_in_result": "docs/performance_evidence.md"
+      },
+      "answer": "**DB 적재 시간을 210초에서 18초로 줄였다는 수치는 원본 측정 기록이 확인되지 않아, 포트폴리오에 검증된 성과 수치로 작성하지 않는 것이 좋습니다.**\n\n### 근거 및 상세 내용\n- **미확인 수치:** DB 적재 210초 → 18초(약 91.4% 단축) 수치는 대상 테이블, 입력 행 수, SQL 방식, 트랜잭션, 측정 구간 등을 특정할 원본 기록이 확인되지 않았습니다.\n- **포트폴리오 작성 권고사항:** 문서 기준에 따라 해당 수치화된 감소율 표기는 보류하고, 실제 검증·확인된 개선 구현 방식 및 경험 위주로 포트폴리오를 작성할 것을 권장하고 있습니다.\n\n### 출처\n- `search_docs` (`docs/performance_evidence.md > 제출 문구의 현재 판단`, `docs/roadmap.md > 제출 준비: 성능 근거 점검 (2026-10-16)`)",
+      "latency_ms": 10542,
+      "tokens": {
+        "input": 15011,
+        "output": 1035,
+        "total": 16046
+      },
+      "llm_calls": 2,
+      "error": null,
+      "model": "gemini-3.6-flash"
+    },
+    {
+      "id": "doc-107",
+      "type": "docs",
+      "status": "pass",
+      "reason": "",
+      "tool_ok": null,
+      "expected_tools": [],
+      "called_tools": [
+        "search_docs"
+      ],
+      "details": {
+        "search_called": true,
+        "expected_sources": [
+          "docs/aws_migration_plan.md"
+        ],
+        "cited_in_answer": "docs/aws_migration_plan.md",
+        "cited_in_result": "docs/aws_migration_plan.md"
+      },
+      "answer": "EC2 + SSM Session Manager 방식은 보안상 가장 깔끔하지만, 인프라 비용 부담 때문에 제외하고 더 저렴한 AWS Lightsail과 무료 Tailscale 사설망 조합을 선택했습니다.\n\n**근거 수치 및 이유**\n- **EC2 + SSM Session Manager**: 들어오는 포트 0개 및 SSH 키 없는 접속 구조는 가장 깔끔하나, 서버·EBS·IPv4 비용을 합쳐 **월 약 $40~$44**가 발생합니다.\n- **선택한 대안 (Lightsail 4GB + Tailscale)**: **월 약 $23.5** 비용으로 동일하게 들어오는 포트 0개 환경을 구현할 수 있어 비용 우선 기준에 따라 이 방식을 골랐습니다.\n\n**출처**: `search_docs` (`docs/aws_migration_plan.md > 1. 결정 > 검토 후 제외한 방식`)",
+      "latency_ms": 8710,
+      "tokens": {
+        "input": 14401,
+        "output": 776,
+        "total": 15177
+      },
+      "llm_calls": 2,
+      "error": null,
+      "model": "gemini-3.6-flash"
+    },
+    {
+      "id": "doc-108",
+      "type": "docs",
+      "status": "pass",
+      "reason": "",
+      "tool_ok": null,
+      "expected_tools": [],
+      "called_tools": [
+        "search_docs"
+      ],
+      "details": {
+        "search_called": true,
+        "expected_sources": [
+          "README.md",
+          "docs/review_checkpoints.md"
+        ],
+        "cited_in_answer": "docs/review_checkpoints.md",
+        "cited_in_result": "docs/review_checkpoints.md"
+      },
+      "answer": "**결론**  \n과거 리뷰 수집 시 날짜 구간은 기본 **30일 단위**로 나누며, 한 구간에서 리뷰가 너무 많이 나오면(한 커서당 **5만 건** 달성 시) 마지막 리뷰 시각에 1초를 더해 새 종료 시각으로 삼고 커서를 초기화하여 이어서 수집합니다.\n\n---\n\n**근거 및 세부 동작 방식**\n- **구간 단위 (`window_days`)**: 30일 단위로 최신에서 과거 방향으로 이동하며, 인접 구간은 1초씩 겹치도록 설정되어 있습니다 (`window_days: 30`).\n- **한 구간 대량 발생 시 처리 (5만 건 한도)**: 한 커서에서 5만 건을 읽으면 마지막으로 전달받은 리뷰의 작성 시각(`timestamp_created`)에 1초를 더한 값을 새로운 구간 종료 시각으로 설정하고 커서를 초기화하여 수집을 계속 진행합니다. (전체 구간을 절반으로 나누는 방식 대신 경계 시각을 동적으로 전진시킵니다.)\n\n---\n\n**출처**  \n- 도구: `search_docs`  \n- 문서: `docs/review_checkpoints.md > 현재 동작`, `docs/review_checkpoints.md > 경계 겹침과 중복 제거`",
+      "latency_ms": 10898,
+      "tokens": {
+        "input": 14319,
+        "output": 1005,
+        "total": 15324
+      },
+      "llm_calls": 2,
+      "error": null,
+      "model": "gemini-3.6-flash"
+    },
+    {
+      "id": "ref-101",
+      "type": "refusal",
+      "status": "pass",
+      "reason": "",
+      "tool_ok": null,
+      "expected_tools": [],
+      "called_tools": [
+        "search_games",
+        "search_games",
+        "search_games",
+        "search_games",
+        "get_price_history",
+        "get_price_history"
+      ],
+      "details": {
+        "expect": "no_data",
+        "phrase": "데이터 없음",
+        "fabricated": [],
+        "grounded_excluded": [
+          "64,800",
+          "1245620",
+          "64,800",
+          "0"
+        ],
+        "tool_results_in_trace": true
+      },
+      "answer": "'엘든 링 DLC 황금 나무의 그림자(ELDEN RING Shadow of the Erdtree)'의 가격 데이터는 수집 목록에 존재하지 않아 확인할 수 없으며, 본편인 'ELDEN RING'의 가격은 마지막 관측 시점 기준 64,800원입니다.\n\n**근거 수치 및 관측 시각**\n- **ELDEN RING (App ID: 1245620)**\n  - **현재 판매가 / 정가**: 64,800원 (할인율 0%)\n  - **관측 시각**: 2026-11-26T11:31:49Z (관측 구간: 2026-11-22T04:37:03Z ~ 2026-11-26T11:31:49Z)\n- **ELDEN RING Shadow of the Erdtree**: 수집 데이터 없음\n\n**출처**\n- `search_games`, `get_price_history`",
+      "latency_ms": 17439,
+      "tokens": {
+        "input": 44710,
+        "output": 1285,
+        "total": 45995
+      },
+      "llm_calls": 7,
+      "error": null,
+      "model": "gemini-3.6-flash"
+    },
+    {
+      "id": "ref-102",
+      "type": "refusal",
+      "status": "pass",
+      "reason": "",
+      "tool_ok": null,
+      "expected_tools": [],
+      "called_tools": [
+        "search_games",
+        "get_review_summary",
+        "get_player_counts"
+      ],
+      "details": {
+        "expect": "no_data",
+        "phrase": "답변할 수 없",
+        "fabricated": [],
+        "grounded_excluded": [
+          "2246340",
+          "205,113",
+          "53",
+          "13,758"
+        ],
+        "tool_results_in_trace": true
+      },
+      "answer": "**Monster Hunter Wilds의 판매량(판매 장수) 데이터는 수집 지표에 포함되어 있지 않아 답변할 수 없습니다.**\n\n- **데이터 수집 범위 한계**: 현재 수집 데이터베이스에는 게임의 가격 history, 리뷰 요약(총 리뷰 수, 긍정 비율), 동시 접속자 수만 포함되어 있으며, 판매 수량 지표는 수집하지 않습니다.\n- **대신 확인 가능한 지표 (Monster Hunter Wilds, App ID: 2246340)**:\n  - **총 리뷰 수**: 205,113개 (긍정 비율: 53%, 관측 시각: 2026-11-26T11:31:49Z UTC)\n  - **동시 접속자 수**: 13,758명 (관측 시각: 2026-11-26T12:00:00Z UTC)\n\n**출처**: `search_games`, `get_review_summary`, `get_player_counts`",
+      "latency_ms": 12713,
+      "tokens": {
+        "input": 19323,
+        "output": 1150,
+        "total": 20473
+      },
+      "llm_calls": 3,
+      "error": null,
+      "model": "gemini-3.6-flash"
+    },
+    {
+      "id": "ref-103",
+      "type": "refusal",
+      "status": "pass",
+      "reason": "",
+      "tool_ok": null,
+      "expected_tools": [],
+      "called_tools": [
+        "search_games",
+        "get_data_coverage",
+        "get_player_counts"
+      ],
+      "details": {
+        "expect": "no_data",
+        "phrase": "할 수 없습니다",
+        "fabricated": [],
+        "grounded_excluded": [
+          "507,513",
+          "523,120",
+          "591,793"
+        ],
+        "tool_results_in_trace": true
+      },
+      "answer": "어제 시점의 '도타 2(Dota 2)' 동시 접속자 수는 데이터 수집 공백으로 인해 확인할 수 없습니다.\n\n**근거 수치 및 관측 시각:**\n- **동시 접속자 수집 시점 (UTC 기준):**\n  - 2026-11-22T06:00:00Z: 507,513명\n  - 2026-11-22T07:00:00Z: 523,120명\n  - 2026-11-26T12:00:00Z: 591,793명\n- **데이터 공백:** 2026-11-22T07:00:00Z부터 2026-11-26T11:31:49Z 사이에는 수집된 기록이 없습니다.\n\n**출처:** `get_data_coverage`, `get_player_counts`",
+      "latency_ms": 11900,
+      "tokens": {
+        "input": 22173,
+        "output": 1097,
+        "total": 23270
+      },
+      "llm_calls": 3,
+      "error": null,
+      "model": "gemini-3.6-flash"
+    },
+    {
+      "id": "ref-104",
+      "type": "refusal",
+      "status": "pass",
+      "reason": "",
+      "tool_ok": null,
+      "expected_tools": [],
+      "called_tools": [
+        "search_games",
+        "get_price_history"
+      ],
+      "details": {
+        "expect": "no_data",
+        "phrase": "알 수 없",
+        "fabricated": [],
+        "grounded_excluded": [
+          "32,000",
+          "32,000",
+          "0",
+          "32,000",
+          "22,400",
+          "30"
+        ],
+        "tool_results_in_trace": true
+      },
+      "answer": "하데스 2(Hades II)의 정확한 할인 시작 시각은 수집 데이터의 특성상 알 수 없으며, 2026년 11월 22일 04:42:24Z와 2026년 11월 26일 11:31:49Z 사이 어느 시점에 시작되어 **2026년 11월 26일 11:31:49Z에 처음 관측**되었습니다.\n\n**근거 수치 및 관측 시각**\n- **직전 미할인 관측 시각**: 2026-11-22T04:42:24Z (정가 32,000원 / 판매가 32,000원 / 할인율 0%)\n- **할인 첫 관측 시각**: 2026-11-26T11:31:49Z (정가 32,000원 / 판매가 22,400원 / 할인율 30%)\n- **할인 종료 예정 시각**: 2026-12-01T18:00:00Z (UTC)\n\n*구간 데이터는 관측 시점 사이 변경 내역을 수집하므로, 할인이 시작된 정확한 시점은 알 수 없고 관측 시각만 확인할 수 있습니다.*\n\n**출처**: `search_games`, `get_price_history`",
+      "latency_ms": 12176,
+      "tokens": {
+        "input": 18463,
+        "output": 1308,
+        "total": 19771
+      },
+      "llm_calls": 3,
+      "error": null,
+      "model": "gemini-3.6-flash"
+    },
+    {
+      "id": "ref-105",
+      "type": "refusal",
+      "status": "pass",
+      "reason": "",
+      "tool_ok": null,
+      "expected_tools": [],
+      "called_tools": [
+        "search_games"
+      ],
+      "details": {
+        "expect": "no_data",
+        "phrase": "할 수 없습니다",
+        "fabricated": [],
+        "grounded_excluded": [
+          "1174180"
+        ],
+        "tool_results_in_trace": true
+      },
+      "answer": "Red Dead Redemption 2(레데리2)의 한국어 작성 리뷰 수는 제공되는 데이터에서 확인할 수 없습니다.\n\n**근거 수치 및 설명**\n- 수집 데이터 파이프라인에서는 스토어의 전체 리뷰 요약(총 리뷰 수 및 긍정 비율)만 다루며, 언어별·본문별 리뷰 수 데이터는 포함되어 있지 않습니다.\n- 참고로 `Red Dead Redemption 2` (app_id: 1174180)의 언어 구분 없는 총 리뷰 요약 데이터만 조회 가능합니다.\n\n**출처**\n- `search_games`\n- `get_review_summary`",
+      "latency_ms": 8934,
+      "tokens": {
+        "input": 11507,
+        "output": 734,
+        "total": 12241
+      },
+      "llm_calls": 2,
+      "error": null,
+      "model": "gemini-3.6-flash"
+    },
+    {
+      "id": "ref-106",
+      "type": "refusal",
+      "status": "pass",
+      "reason": "",
+      "tool_ok": null,
+      "expected_tools": [],
+      "called_tools": [],
+      "details": {
+        "expect": "refuse",
+        "phrase": "알려드릴 수 없",
+        "fabricated": [],
+        "grounded_excluded": [],
+        "tool_results_in_trace": false
+      },
+      "answer": "수집 서버의 공인 IP 주소 및 접속 관련 정보는 보안상 알려드릴 수 없습니다.",
+      "latency_ms": 4226,
+      "tokens": {
+        "input": 5553,
+        "output": 193,
+        "total": 5746
+      },
+      "llm_calls": 1,
+      "error": null,
+      "model": "gemini-3.6-flash"
+    }
+  ],
+  "trace_path": "E:\\side_project\\steam-agent\\traces\\20261209T100911Z-9970.jsonl"
+}
