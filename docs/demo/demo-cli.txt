@@ -1,0 +1,32 @@
+**결론**  
+엘든 링(ELDEN RING)의 최근 판매 가격은 64,800원(할인 없음)이고, 가장 최근 관측된 동시 접속자 수는 19,420명이며, 동시 접속자는 매시 정각 주기로 수집됩니다.
+
+---
+
+**근거 수치 및 관측 시각**  
+1. **가격**  
+   - **판매 가격**: 64,800원 (할인율 0%, 정가 64,800원)  
+   - **관측 시각**: 2026-11-26T11:31:49Z  
+
+2. **동시 접속자 수**  
+   - **동시 접속자 수**: 19,420명 (Steam 순위 62위, 당일 최고 동접 25,613명)  
+   - **관측 시각**: 2026-11-26T12:00:00Z (실제 API 호출: 2026-11-26T11:56:05Z)  
+
+3. **동시 접속자 수집 주기**  
+   - Top 100 및 관리 목록 게임을 대상으로 **매시 정각**에 수집 파이프라인(`steam_players_01_hourly`)을 실행하여 수집합니다.
+
+---
+
+**출처**  
+- `search_games`  
+- `get_price_history`  
+- `get_player_counts`  
+- `docs/collection_spec.md > 4. 매시 동접자 steam_players_01_hourly` (도구: `search_docs`)
+
+--- trace ---
+run_id=20261209T104052Z-9ea2 model=gemini-3.6-flash prompt=v4
+latency=12086ms llm_calls=3 tokens={'input': 23129, 'output': 1322, 'total': 24451}
+  - search_games({"query": "ELDEN RING"}) 598자 121ms
+  - search_docs({"query": "동시 접속자 동접자 수집 주기 얼마나 자주 수집하나요?"}) 4593자 803ms
+  - get_player_counts({"app_id": 1245620}) 1498자 23ms
+  - get_price_history({"app_id": 1245620}) 1382자 24ms
