@@ -9,7 +9,9 @@
 #   ENV_FILE 기본값: 이 프로젝트 메인 체크아웃의 .env
 set -euo pipefail
 
-ENV_FILE="${1:-E:/side_project/steam-agent/.env}"
+# 메인 체크아웃 = git 공통 디렉터리(.git)의 부모 (worktree에서 실행해도 같음)
+MAIN_DIR="$(cd "$(dirname "$(git -C "$(dirname "$0")" rev-parse --path-format=absolute --git-common-dir)")" && pwd)"
+ENV_FILE="${1:-$MAIN_DIR/.env}"
 COMPOSE_FILE="$(cd "$(dirname "$0")/.." && pwd)/docker-compose.yml"
 
 [ -f "$ENV_FILE" ] || { echo "ENV_FILE 없음: $ENV_FILE" >&2; exit 1; }

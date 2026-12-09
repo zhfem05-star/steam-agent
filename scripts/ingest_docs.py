@@ -8,7 +8,7 @@
 
 사용::
 
-    uv run python scripts/ingest_docs.py [--repo E:/side_project/steam_analysis]
+    uv run python scripts/ingest_docs.py [--repo <steam_analysis 체크아웃 경로>]
         [--strategy heading|fixed|both] [--dry-run] [--schema-only]
 
 --dry-run: 분할 결과(조각 수·길이 분포)만 출력하고 임베딩·DB 쓰기를 하지 않는다.
@@ -20,14 +20,18 @@ from __future__ import annotations
 
 import argparse
 import logging
+import os
 import statistics
 import subprocess
 import sys
 from pathlib import Path
 
 from steam_mcp.chunking import STRATEGIES, Chunk, split
+from steam_mcp.config import main_checkout_dir
 
-DEFAULT_REPO = Path("E:/side_project/steam_analysis")
+# 기본: 환경 변수 STEAM_ANALYSIS_REPO, 없으면 메인 체크아웃 옆 폴더 ../steam_analysis
+_MAIN = main_checkout_dir() or Path.cwd()
+DEFAULT_REPO = Path(os.environ.get("STEAM_ANALYSIS_REPO") or _MAIN.parent / "steam_analysis")
 logger = logging.getLogger("ingest_docs")
 
 

@@ -67,3 +67,18 @@ def test_only_agent_ro_allowed(monkeypatch: pytest.MonkeyPatch) -> None:
 def test_password_hidden_in_repr() -> None:
     s = DbSettings(host="h", port=1, dbname="d", user="agent_ro", password="secret-value")
     assert "secret-value" not in repr(s)
+
+
+def test_main_checkout_dir_handles_worktree(tmp_path) -> None:
+    """worktree(.git 파일)에서는 메인 체크아웃을, 일반 저장소에서는 그 저장소를 찾는다."""
+    from steam_mcp.config import main_checkout_dir
+
+    main = tmp_path / "main"
+    (main / ".git" / "worktrees" / "wt1").mkdir(parents=True)
+    (main / "src").mkdir()
+    assert main_checkout_dir(main / "src") == main
+
+    wt = tmp_path / "wt" / "s1"
+    (wt / "pkg").mkdir(parents=True)
+    (wt / ".git").write_text(f"gitdir: {main / '.git' / 'worktrees' / 'wt1'}\n", encoding="utf-8")
+    assert main_checkout_dir(wt / "pkg") == main

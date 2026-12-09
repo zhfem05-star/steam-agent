@@ -58,7 +58,7 @@ def source_matches(source_path: str | None, expected: str) -> bool:
     """검색 결과의 source_path가 기대 파일인지.
 
     같은 상대 경로이거나, 절대 경로처럼 앞에 더 붙은 경우 `/기대경로`로 끝나면 같은 파일로 본다
-    (`E:/side_project/steam_analysis/docs/x.md` ↔ `docs/x.md`). 파일 이름만 같은 다른 폴더의
+    (`<steam_analysis>/docs/x.md` ↔ `docs/x.md`). 파일 이름만 같은 다른 폴더의
     파일(`other/x.md`)은 다른 파일이다.
     """
     got, want = normalize_path(source_path), normalize_path(expected)

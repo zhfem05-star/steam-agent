@@ -2,7 +2,7 @@
 # agent_ro 생성 → .env에 비밀번호 기록 (0단계)
 #
 # 전제: Docker Desktop 기동, steam_analysis의 analytics-postgres 컨테이너만 실행 중
-#   (cd E:/side_project/steam_analysis && docker compose -f docker-compose-local.yml up -d analytics-postgres)
+#   (cd <steam_analysis 체크아웃> && docker compose -f docker-compose-local.yml up -d analytics-postgres)
 # 관리자 계정은 컨테이너 환경 변수(POSTGRES_USER/POSTGRES_DB)를 컨테이너 안에서만 사용한다.
 # 비밀번호는 셸 변수로만 다루고 화면·로그·명령줄 인자에 남기지 않는다.
 #
@@ -11,7 +11,9 @@
 set -euo pipefail
 
 CONTAINER=analytics-postgres
-ENV_FILE="${1:-E:/side_project/steam-agent/.env}"
+# 메인 체크아웃 = git 공통 디렉터리(.git)의 부모 (worktree에서 실행해도 같음)
+MAIN_DIR="$(cd "$(dirname "$(git -C "$(dirname "$0")" rev-parse --path-format=absolute --git-common-dir)")" && pwd)"
+ENV_FILE="${1:-$MAIN_DIR/.env}"
 SQL_DIR="$(cd "$(dirname "$0")/sql" && pwd)"
 
 [ -f "$ENV_FILE" ] || { echo "ENV_FILE 없음: $ENV_FILE" >&2; exit 1; }

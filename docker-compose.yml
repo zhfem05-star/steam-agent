@@ -2,7 +2,7 @@
 #
 # 비밀번호는 .env의 DOCS_DB_PASSWORD에서 읽는다 (DOCS_DB_URL과 같은 값, scripts/setup_docs_db.sh가 생성).
 #   메인 체크아웃: docker compose up -d docs-db
-#   worktree:      docker compose --env-file E:/side_project/steam-agent/.env up -d docs-db
+#   worktree:      docker compose --env-file <메인 체크아웃>/.env up -d docs-db
 # 프로젝트 이름을 고정해 worktree에서 띄워도 같은 컨테이너·볼륨을 쓴다.
 name: steam-agent
 

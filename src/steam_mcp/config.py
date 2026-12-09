@@ -3,7 +3,7 @@
 `.env` 위치 우선순위
 1. 환경 변수 `STEAM_AGENT_ENV_FILE` (worktree 등에서 메인 체크아웃 `.env`를 가리킬 때)
 2. 현재 작업 디렉터리부터 위로 찾은 `.env`
-3. 메인 체크아웃 기본 경로 `E:/side_project/steam-agent/.env`
+3. 이 패키지가 든 git 저장소 메인 체크아웃의 `.env` (worktree에서 실행해도 메인 쪽을 찾음)
 
 이미 설정된 프로세스 환경 변수는 덮어쓰지 않는다 (`override=False`).
 """
@@ -21,7 +21,28 @@ from dotenv import find_dotenv, load_dotenv
 logger = logging.getLogger(__name__)
 
 ENV_FILE_VAR = "STEAM_AGENT_ENV_FILE"
-DEFAULT_MAIN_ENV = Path("E:/side_project/steam-agent/.env")
+
+
+def main_checkout_dir(start: Path | None = None) -> Path | None:
+    """`start`(기본: 이 파일)에서 위로 올라가 git 메인 체크아웃 디렉터리를 찾는다.
+
+    `.git`이 디렉터리면 그 저장소, 파일(worktree)이면 `gitdir: <main>/.git/worktrees/<name>`의
+    `<main>`을 돌려준다. 저장소 밖(설치된 패키지)이면 None.
+    """
+    for d in [(start or Path(__file__)).resolve(), *(start or Path(__file__)).resolve().parents]:
+        git = d / ".git"
+        if git.is_dir():
+            return d
+        if git.is_file():
+            text = git.read_text(encoding="utf-8").strip()
+            if text.startswith("gitdir:"):
+                gitdir = Path(text.split(":", 1)[1].strip())
+                if not gitdir.is_absolute():
+                    gitdir = (d / gitdir).resolve()
+                # <main>/.git/worktrees/<name>
+                return gitdir.parents[2] if gitdir.parent.name == "worktrees" else d
+            return d
+    return None
 
 
 def resolve_env_file() -> Path | None:
@@ -32,8 +53,9 @@ def resolve_env_file() -> Path | None:
     found = find_dotenv(usecwd=True)
     if found:
         return Path(found)
-    if DEFAULT_MAIN_ENV.is_file():
-        return DEFAULT_MAIN_ENV
+    main = main_checkout_dir()
+    if main is not None and (main / ".env").is_file():
+        return main / ".env"
     return None
 
 
