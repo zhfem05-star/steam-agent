@@ -172,6 +172,12 @@ latency=12086ms llm_calls=3 tokens={'input': 23129, 'output': 1322, 'total': 244
   - get_price_history({"app_id": 1245620}) 1382자 24ms
 ```
 
+`adk web` 개발 화면 (ADK 2.16.0 기본 UI, 대화와 도구 호출 이벤트):
+
+![adk web 화면](docs/demo/adk-web.png)
+
+- 기본 UI라 음성·영상 버튼이 보이고, Function response 패널에 커서를 올리면 패널이 접혀 스크롤이 안 된다(ADK UI 동작, 이 레포에서 수정 안 함, troubleshooting 36). 도구 결과 전문은 트레이스 JSONL로 본다
+
 ## 평가 결과
 
 원칙: 점수는 **같은 세트 · 같은 채점기 · 같은 모델(`gemini-3.6-flash`)**끼리만 비교한다. 테스트 세트는 개선 중에 고치지 않고, 바꿀 때는 새 버전(v2)을 만든다. 채점은 규칙 기반(수치 추출·허용 오차, 기대 도구, 출처 문자열, 거절 표현)이며 수치 정답은 `truth_sql`을 스냅샷 DB에 실행해 고정했다. 모든 실행은 1회씩이다.

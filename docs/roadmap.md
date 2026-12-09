@@ -12,14 +12,16 @@
 | 2 | 에이전트 + 평가 하네스 + 기준 점수 | 1일 | 완료 (2026-12-08, baseline 22/25) |
 | 3 | 문서 RAG (`search_docs`) | 1일 | 완료 (2026-12-08, hit@3 10/10, 재평가 31/35) |
 | 4 | 개선 루프 | 1일 | 완료 (2026-12-09, 세트 v2 35/37 → 37/37, 토큰 −25%) |
-| 5 | 시연·문서 정리 → **포트폴리오 반영** | 0.5일 | 진행 중 (README·PART 02·push 완료, `adk web` 캡처 남음) |
+| 5 | 시연·문서 정리 → **포트폴리오 반영** | 0.5일 | 완료 (2026-12-09, README·시연·push·PART 02. ppt-agents 커밋은 사용자 검토 후) |
 | 6 | (선택) Cloud Run 배포 | 1~2일 | 대기 |
 | 7 | (선택) 멀티 에이전트 A2A | 1~2일 | 대기 |
 
 ## 다음에 할 것 (2026-12-09, 4단계 완료 시점)
 
-### 바로 다음: 5단계 (시연·문서 정리 → 포트폴리오 반영)
-4단계 결과는 [evidence.md](evidence.md) '4단계 요약'. 5단계는 README·시연·포트폴리오(`ppt-agents` megazone PART 02) 반영이며, **GitHub push는 사용자 요청 시에만**(push 전 비밀 값·개인정보 점검).
+### 바로 다음: 6·7단계는 선택 — 진행 여부를 사용자가 정함
+MVP(0~5단계) 완료. 남은 것
+- ppt-agents `megazone.md`: PART 02 채움(미커밋, 사용자 검토 중). 에이전트가 넘긴 확인 사항: PART 06 433행 "ADK로 옮겨 비교 계획"은 이미 ADK 구현이라 사실과 다름, plan·status의 "24장" → 25장, PART 02 밖 slot 12개, 시연 장에 README 링크 추가 가능(레포 공개됨)
+- 6단계 Cloud Run 배포 / 7단계 A2A는 비용·범위 확인 후
 
 4단계에서 정한 것
 - 평가는 세트 v2 + 채점기 v3 + `gemini-3.6-flash` + 프롬프트 v4가 현재 최선. 명령: `STEAM_AGENT_MODEL=gemini-3.6-flash uv run python -m eval.run --set eval/cases_v2.yaml --enable-docs --prompt-version v4 --grader v3 --yes --sleep 2`
@@ -121,7 +123,7 @@
 ## 5단계. 시연·정리 → 포트폴리오
 
 - [x] README: 목적, 구조도, 도구 표, 실행 방법, 평가 결과, 한계 (2026-12-09)
-- [ ] 시연 캡처: `adk web` 대화 + 도구 호출 트레이스 화면, 대표 질문 1건 — CLI 출력·트레이스는 `docs/demo/`에 있음, `adk web` 화면 캡처만 남음
+- [x] 시연 캡처: `adk web` 대화 + 도구 호출 트레이스 화면, 대표 질문 1건 — `docs/demo/` (CLI 출력·트레이스·`adk-web.png`). `adk web` UI 문제는 고치지 않고 그대로 두기로 결정 (troubleshooting 36)
 - [x] GitHub 공개 레포로 push (비밀 값 없는지 확인 후, 사용자 승인) — 2026-12-09, 전체 이력 비밀 값 검사·로컬 고정 경로 제거 후
 - [x] ppt-agents `slides/companies/megazone.md` PART 02 채우기 (evidence.md 수치만 사용) — 점선 상자 0개, PDF 렌더링 확인. ppt-agents에는 커밋 안 함(사용자 검토 대기)
 
