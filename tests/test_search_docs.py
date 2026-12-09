@@ -36,15 +36,18 @@ def test_no_data_below_threshold(monkeypatch: pytest.MonkeyPatch) -> None:
     with pytest.raises(SteamToolError) as exc_info:
         tool.search_docs(query="파스타 삶는 법", k=2)
     assert exc_info.value.code is ErrorCode.NO_DATA
-    # 계약: heading 전략 + 유사도 하한
+    # 계약: heading 전략 + 하이브리드(4단계 개선 1) + 코사인·키워드 하한(OR)
     assert calls == [
         {
             "query": "파스타 삶는 법",
             "k": 2,
             "strategy": "heading",
             "min_similarity": tool.MIN_SIMILARITY,
+            "mode": "hybrid",
+            "min_keyword_score": tool.MIN_KEYWORD_SCORE,
         }
     ]
+    assert exc_info.value.details["min_keyword_score"] == tool.MIN_KEYWORD_SCORE
 
 
 def test_result_shape(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -53,13 +56,26 @@ def test_result_shape(monkeypatch: pytest.MonkeyPatch) -> None:
         "heading_path": "docs/collection_spec.md > 1. 요약",
         "content": "본문",
         "similarity": 0.712345,
+        "keyword_score": 0.456789,
+        "rrf_score": 0.0328,
+        "rank_source": "both",
     }
     monkeypatch.setattr(rag, "search", lambda *a, **kw: [dict(row)])
     out = tool.search_docs(query="가격 수집 시간")
     assert out["count"] == 1
     assert out["min_similarity"] == tool.MIN_SIMILARITY
+    assert out["min_keyword_score"] == tool.MIN_KEYWORD_SCORE
     assert out["results"][0]["similarity"] == 0.7123
+    assert out["results"][0]["keyword_score"] == 0.4568
     assert out["results"][0]["source_path"] == "docs/collection_spec.md"
+    # 내부 융합 점수는 모델에 보내지 않는다
+    assert set(out["results"][0]) == {
+        "source_path",
+        "heading_path",
+        "content",
+        "similarity",
+        "keyword_score",
+    }
 
 
 def test_docstring_marks_documents_as_data() -> None:

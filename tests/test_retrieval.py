@@ -68,7 +68,9 @@ def case(id_: str, sources: list[str], question: str | None = None) -> dict[str,
 def fake_search(table: dict[tuple[str, str], list[dict[str, Any]]], calls: list | None = None):
     """(question, strategy) → 결과. 계약 시그니처를 흉내낸다."""
 
-    def search(query: str, k: int = 3, *, strategy: str = "heading", min_similarity=None):
+    def search(
+        query: str, k: int = 3, *, strategy: str = "heading", min_similarity=None, mode="vector"
+    ):
         if calls is not None:
             calls.append((query, k, strategy))
         return table[(query, strategy)]
@@ -100,7 +102,7 @@ def test_evaluate_case_rank_4_is_miss() -> None:
 
 
 def test_evaluate_case_error_is_miss() -> None:
-    def broken(query: str, k: int = 3, *, strategy: str = "heading"):
+    def broken(query: str, k: int = 3, *, strategy: str = "heading", mode: str = "vector"):
         raise RuntimeError("db down")
 
     row = rv.evaluate_case(case("d1", ["docs/a.md"]), broken, "heading")
@@ -137,7 +139,7 @@ def test_run_retrieval_both_strategies() -> None:
 def test_run_retrieval_quota_aborts() -> None:
     calls: list = []
 
-    def quota(query: str, k: int = 3, *, strategy: str = "heading"):
+    def quota(query: str, k: int = 3, *, strategy: str = "heading", mode: str = "vector"):
         calls.append(query)
         raise RuntimeError("429 RESOURCE_EXHAUSTED")
 
@@ -247,7 +249,7 @@ def test_main_quota_writes_nothing(tmp_path: Path, capsys) -> None:
     set_path = tmp_path / "cases.yaml"
     set_path.write_text(CASES_YAML, encoding="utf-8")
 
-    def quota(query: str, k: int = 3, *, strategy: str = "heading"):
+    def quota(query: str, k: int = 3, *, strategy: str = "heading", mode: str = "vector"):
         raise RuntimeError("RESOURCE_EXHAUSTED")
 
     argv = ["--set", str(set_path), "--results-dir", str(tmp_path / "r")]
@@ -263,3 +265,33 @@ def test_real_cases_v1_docs() -> None:
     docs = [c for c in cases if c["type"] == "docs"]
     assert len(docs) == 10
     assert all(c.get("expected_sources") for c in docs)
+
+
+def test_main_hybrid_mode(tmp_path: Path, capsys) -> None:
+    """--mode hybrid는 search에 mode를 넘기고, 표·결과 파일에 방식이 남는다."""
+    set_path = tmp_path / "cases.yaml"
+    set_path.write_text(CASES_YAML, encoding="utf-8")
+    calls: list[dict[str, Any]] = []
+
+    def search(query: str, k: int = 3, **kwargs: Any) -> list[dict[str, Any]]:
+        calls.append(kwargs)
+        r = hit("docs/a.md" if query == "q1" else "x")
+        return [{**r, "keyword_score": 0.5, "rank_source": "both"}]
+
+    argv = ["--set", str(set_path), "--mode", "hybrid", "--results-dir", str(tmp_path / "r")]
+    assert rv.main(argv, search=search, chunk_counter=lambda s: {"heading": {"chunks": 5}}) == 0
+    assert calls == [{"strategy": "heading", "mode": "hybrid"}] * 2
+    out = capsys.readouterr().out
+    assert "| heading (hybrid) | 5 | 50.0% (1/2) | 50.0% (1/2) |" in out
+    assert "kw 0.500" in out
+    data = json.loads(next((tmp_path / "r").glob("retrieval-*.json")).read_text(encoding="utf-8"))
+    assert data["mode"] == "hybrid"
+    top = data["strategies"]["heading"]["cases"][0]["top"][0]
+    assert top["keyword_score"] == 0.5 and top["rank_source"] == "both"
+
+
+def test_multiple_expected_sources_any_hit() -> None:
+    """세트 v2: expected_sources가 여럿이면 하나라도 상위 3개에 있으면 hit."""
+    c = case("doc-101", ["docs/t.md", "docs/a.md"])
+    row = rv.evaluate_case(c, lambda q, **kw: [hit("x"), hit("docs/a.md")], "heading", "hybrid")
+    assert row["rank"] == 2 and row["hit@3"] and not row["hit@1"]

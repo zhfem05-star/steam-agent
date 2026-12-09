@@ -2,10 +2,13 @@
 
 사용:
     uv run python -m eval.retrieval --set eval/cases_v1.yaml --strategy heading|fixed|both
+        [--mode vector|hybrid]
 
-- docs 케이스마다 `steam_mcp.rag.search(question, k=3, strategy=...)`를 한 번 부른다
+- docs 케이스마다 `steam_mcp.rag.search(question, k=3, strategy=..., mode=...)`를 한 번 부른다
   (질의 임베딩 호출만, 전략당 docs 케이스 수만큼. LLM 생성 호출 없음).
-- 정답: `expected_sources`의 파일이 상위 k 결과의 `source_path`에 있으면 hit.
+- `--mode`: `vector`(기본, 3단계와 같음) | `hybrid`(벡터 + pg_trgm 키워드 RRF, 4단계 개선 1).
+  하한은 적용하지 않는다 (순위만 비교).
+- 정답: `expected_sources`의 파일(여럿이면 하나라도)이 상위 k 결과의 `source_path`에 있으면 hit.
   hit@1은 1위 결과만, hit@3은 상위 3개를 본다. 경로는 정규화해서 비교한다 (`normalize_path`).
 - 결과: `eval/results/retrieval-<run_id>.json` + 콘솔 표 (evidence.md 검색 평가 표 형식).
 - 전략별 조각 수는 문서 DB(`doc_chunks`)에서 센다. DB에 못 붙으면 `?`로 표시하고 평가는 계속한다.
@@ -29,6 +32,7 @@ import yaml
 from eval.run import ROOT, CaseError, is_quota_error, load_cases, new_run_id, select_cases
 
 STRATEGIES = ("heading", "fixed")
+MODES = ("vector", "hybrid")
 K = 3
 SearchFn = Callable[..., list[dict[str, Any]]]
 ChunkCounter = Callable[[Iterable[str]], dict[str, dict[str, Any]]]
@@ -72,7 +76,9 @@ def first_hit_rank(results: list[dict[str, Any]], expected: Iterable[str]) -> in
     return None
 
 
-def evaluate_case(case: dict[str, Any], search: SearchFn, strategy: str) -> dict[str, Any]:
+def evaluate_case(
+    case: dict[str, Any], search: SearchFn, strategy: str, mode: str = "vector"
+) -> dict[str, Any]:
     """케이스 하나를 검색하고 hit@1·hit@3과 상위 K개 요약을 돌려준다.
 
     search 예외는 error로 기록하고 miss로 센다 (429는 호출한 쪽이 중단 판단).
@@ -91,7 +97,7 @@ def evaluate_case(case: dict[str, Any], search: SearchFn, strategy: str) -> dict
     }
     t0 = time.perf_counter()
     try:
-        results = list(search(case["question"], k=K, strategy=strategy))
+        results = list(search(case["question"], k=K, strategy=strategy, mode=mode))
     except Exception as exc:  # 평가는 케이스 단위로 계속
         row["error"] = f"{type(exc).__name__}: {exc}"
         return row
@@ -103,6 +109,8 @@ def evaluate_case(case: dict[str, Any], search: SearchFn, strategy: str) -> dict
             "source_path": r.get("source_path"),
             "heading_path": r.get("heading_path"),
             "similarity": r.get("similarity"),
+            # hybrid 결과에만 있는 키워드 점수·출처 순위 목록
+            **{key: r[key] for key in ("keyword_score", "rank_source") if key in r},
         }
         for r in top
     ]
@@ -140,6 +148,7 @@ def run_retrieval(
     search: SearchFn,
     strategies: Iterable[str],
     *,
+    mode: str = "vector",
     log: Callable[[str], None] = print,
 ) -> dict[str, dict[str, Any]]:
     """전략마다 docs 케이스를 평가한다. 반환: {strategy: {"summary", "cases"}}."""
@@ -148,7 +157,7 @@ def run_retrieval(
     for strategy in strategies:
         rows = []
         for idx, case in enumerate(docs, 1):
-            row = evaluate_case(case, search, strategy)
+            row = evaluate_case(case, search, strategy, mode)
             if is_quota_error(row["error"]):
                 log(f"[{strategy} {idx}/{len(docs)}] {case['id']:<8} 중단: 요청 한도 초과 (429)")
                 raise QuotaExhaustedError(strategy, case["id"])
@@ -175,7 +184,11 @@ def _sim(x: Any) -> str:
 
 
 def format_table(
-    report: dict[str, dict[str, Any]], chunk_counts: dict[str, dict[str, Any]], date: str, note: str
+    report: dict[str, dict[str, Any]],
+    chunk_counts: dict[str, dict[str, Any]],
+    date: str,
+    note: str,
+    mode: str = "vector",
 ) -> str:
     """evidence.md '검색 평가 (3단계)' 표 형식 + 케이스별 상위 결과."""
     lines = [
@@ -185,11 +198,12 @@ def format_table(
     for strategy, data in report.items():
         s = data["summary"]
         count = chunk_counts.get(strategy, {}).get("chunks")
+        label = strategy if mode == "vector" else f"{strategy} ({mode})"
         extra = [note] if note else []
         if s["errors"]:
             extra.append(f"오류 {s['errors']}건")
         lines.append(
-            f"| {date} | {strategy} | {count if count is not None else '?'} | "
+            f"| {date} | {label} | {count if count is not None else '?'} | "
             f"{_rate(s['hit@1'])} | {_rate(s['hit@3'])} | {' · '.join(extra)} |"
         )
     for strategy, data in report.items():
@@ -201,9 +215,10 @@ def format_table(
                 mark = f"error {r['error']}"
             lines.append(f"  {r['id']:<8} {mark:<7} 기대 {', '.join(r['expected_sources'])}")
             for i, t in enumerate(r["top"], 1):
-                lines.append(
-                    f"    {i}. {t['source_path']} · {t['heading_path']} · {_sim(t['similarity'])}"
-                )
+                sim = _sim(t["similarity"])
+                if "keyword_score" in t:
+                    sim += f" · kw {_sim(t['keyword_score'])}"
+                lines.append(f"    {i}. {t['source_path']} · {t['heading_path']} · {sim}")
     return "\n".join(lines)
 
 
@@ -255,6 +270,7 @@ def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="python -m eval.retrieval", description="문서 검색 평가")
     p.add_argument("--set", dest="set_path", type=Path, required=True, help="케이스 YAML")
     p.add_argument("--strategy", choices=[*STRATEGIES, "both"], default="heading")
+    p.add_argument("--mode", choices=MODES, default="vector", help="검색 방식")
     p.add_argument("--only", default=None, help="평가할 docs id, 쉼표 구분")
     p.add_argument("--note", default="", help="표 비고 칸에 넣을 말")
     p.add_argument("--results-dir", type=Path, default=ROOT / "eval" / "results")
@@ -299,13 +315,14 @@ def main(
     embed_model = os.environ.get("STEAM_AGENT_EMBED_MODEL") or "(rag 기본값)"
     print(
         f"set={meta.get('version', '?')} docs 케이스 {len(docs)}개  전략 {','.join(strategies)}"
-        f"  질의 임베딩 호출 {len(docs) * len(strategies)}회  embed_model={embed_model}"
+        f"  mode {args.mode}  질의 임베딩 호출 {len(docs) * len(strategies)}회"
+        f"  embed_model={embed_model}"
     )
 
     started = datetime.now(UTC)
     run_id = new_run_id(started)
     try:
-        report = run_retrieval(docs, search, strategies)
+        report = run_retrieval(docs, search, strategies, mode=args.mode)
     except QuotaExhaustedError as exc:
         print(f"\n중단: {exc}. 이 실행은 무효 (수치 기록 금지).")
         return 2
@@ -317,6 +334,7 @@ def main(
         "set_path": str(args.set_path),
         "set_version": meta.get("version"),
         "k": K,
+        "mode": args.mode,
         "embed_model": embed_model,
         "filters": {"only": args.only},
         "chunk_counts": counts,
@@ -328,7 +346,7 @@ def main(
 
     print()
     print(f"retrieval run {started:%Y-%m-%d}  set={meta.get('version', '?')}  run_id={run_id}")
-    print(format_table(report, counts, f"{started:%Y-%m-%d}", args.note))
+    print(format_table(report, counts, f"{started:%Y-%m-%d}", args.note, args.mode))
     print()
     print(f"결과: {path}")
     return 0
