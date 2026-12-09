@@ -39,6 +39,7 @@ TOOLS_BY_PROMPT: dict[str, list[str]] = {
     "v1": TOOL_NAMES,
     "v2": [*TOOL_NAMES, "search_docs"],
     "v3": [*TOOL_NAMES, "search_docs"],  # v3 = v2 + 보안·운영 정보 거절 규칙 (4단계 개선 2)
+    "v4": [*TOOL_NAMES, "search_docs"],  # v4 = v3 + 문서 검색 질의·횟수 규칙 (4단계 개선 3)
 }
 
 

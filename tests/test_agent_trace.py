@@ -267,3 +267,14 @@ def test_prompt_v3_adds_only_security_rule() -> None:
     added = [line for line in v3.splitlines() if line not in v2.splitlines()]
     assert len(added) == 1 and "보안" in added[0]
     assert tools_for("v3") == tools_for("v2")
+
+
+def test_prompt_v4_adds_only_search_rule() -> None:
+    """v4는 v3에 문서 검색 질의·횟수 규칙 한 줄만 더한다."""
+    from steam_agent.agent import tools_for
+    from steam_agent.config import load_prompt
+
+    v3, v4 = load_prompt("v3"), load_prompt("v4")
+    added = [line for line in v4.splitlines() if line not in v3.splitlines()]
+    assert len(added) == 1 and "search_docs" in added[0]
+    assert tools_for("v4") == tools_for("v3")
