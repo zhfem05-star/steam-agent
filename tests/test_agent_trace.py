@@ -19,6 +19,7 @@ from steam_agent.trace import (
     make_run_id,
     result_chars,
     result_is_error,
+    result_preview,
     summarize,
 )
 
@@ -128,6 +129,7 @@ async def test_collector_records_tool_calls() -> None:
         "is_error": False,
         "result_chars": result_chars(ok),
         "latency_ms": first["latency_ms"],
+        "result_preview": result_preview(ok),
     }
     assert isinstance(first["latency_ms"], int)
     assert second["is_error"] is True
@@ -247,8 +249,10 @@ def test_prompt_v2_extends_v1() -> None:
     assert v2.startswith(v1.split("# 문서 검색")[0][:200])
 
 
-def test_result_preview_only_for_search_docs() -> None:
+def test_result_preview_tools() -> None:
+    """채점기 v2가 근거 있는 수치를 확인하도록 데이터 도구 결과도 미리보기를 남긴다 (4단계)."""
+    from steam_agent.agent import TOOL_NAMES
     from steam_agent.trace import PREVIEW_MAX_CHARS, PREVIEW_TOOLS, result_preview
 
-    assert {"search_docs"} == PREVIEW_TOOLS
+    assert {"search_docs", *TOOL_NAMES} == PREVIEW_TOOLS
     assert len(result_preview({"x": "a" * 10000})) == PREVIEW_MAX_CHARS

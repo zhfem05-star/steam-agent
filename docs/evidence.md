@@ -159,6 +159,27 @@ KR 가격 저장 단위 (2026-12-08, `agent_ro`로 `fact_price_intervals` 조회
 - 수동 검토 기준 에이전트 오답 0건. refusal 3/5 → 2/5 하락은 에이전트 품질이 아니라 채점기 표현 목록 한계 (troubleshooting 25)
 - 지연 p50 6.9s → 8.9s, 토큰 394k → 598k 증가는 docs 10문항 추가와 프롬프트 길이 증가 영향 (분리 측정 안 함)
 
+## 채점기 v2 재채점 (2026-12-09, 모델 호출 없음)
+
+채점기 v2: 날짜형 정답(`expected_datetime`), 도구 인자·결과에 있는 수치를 근거로 인정, 거절 표현 보강 (troubleshooting 25, `docs/notes/stage4-contracts.md` 2절). 명령 `uv run python -m eval.rescore --set eval/cases_v1.yaml --trace traces/<run>.jsonl --grader v1|v2 [--enable-docs]`
+
+| 원 실행 | 조건 | 채점기 v1 | 채점기 v2 | v1→v2 바뀐 케이스 |
+|---|---|---|---|---|
+| `20261208T143755Z-75ac` | baseline, 프롬프트 v1 | 22/25 (88.0%) | **23/25 (92.0%)** | ref-005 fail→pass |
+| `20261208T145412Z-2356` | 3단계, 프롬프트 v2, docs 채점 | 31/35 (88.6%) | **33/35 (94.3%)** | ref-003, ref-005 fail→pass |
+
+- v1 재채점은 원래 결과와 케이스별 판정이 모두 일치 (재현 확인). pass→fail로 바뀐 케이스 없음
+- v2에서 정답으로 바뀐 케이스는 답변 본문을 확인해 실제로 맞는 답임을 확인 (과하게 관대해지지 않음)
+- 남은 실패 2건: num-004(v1 세트에 `expected_datetime`이 없어 구조적으로 정답 불가, v1 세트는 수정 금지), ref-002(당시 트레이스에 데이터 도구 결과 본문이 없어 64,800원을 근거로 인정 못 함)
+- 후속 조치: 트레이스에 데이터 도구 결과 미리보기도 기록 (`PREVIEW_TOOLS` 확대, 에이전트 동작 영향 없음). 이후 실행부터 적용
+
+## 테스트 세트 v2 (2026-12-09)
+
+- `eval/cases_v2.yaml` 37문항: numeric 15, chain 8(문서+데이터 혼합 4), docs 8, refusal 6
+- 어려움 유형: 애매한 이름(시리즈·리마스터·DLC·같은 단어), 여러 게임 비교, 가격·리뷰·동접 혼합, 문서+데이터 혼합, 함정(관측 사이 값·집계 요구·수집 안 한 지표·보안), 시간대 변환, 단위(%p vs %)
+- 정답 검증 `uv run python -m eval.build_truth --set eval/cases_v2.yaml`: 형식 오류 0, truth **23/23 일치**
+- 채점기 v2 dry-run 37/37 채점 경로 정상
+
 ## 무효 실행 기록 (점수로 쓰지 않음)
 
 | 날짜 | run_id | 모델 | 상태 | 이유 |

@@ -43,8 +43,16 @@ def result_is_error(result: Any) -> bool:
     return result.get("isError") is True or result.get("is_error") is True or "error" in result
 
 
-# 결과 본문 미리보기를 남길 도구 (채점기가 검색 출처를 확인하는 데 씀). 데이터 도구는 크기만 기록.
-PREVIEW_TOOLS = {"search_docs"}
+# 결과 본문 미리보기를 남길 도구. 채점기가 검색 출처(search_docs)와 근거 있는 수치(데이터 도구)를
+# 확인하는 데 쓴다 (4단계, 채점기 v2). 에이전트 동작에는 영향 없음.
+PREVIEW_TOOLS = {
+    "search_docs",
+    "search_games",
+    "get_price_history",
+    "get_review_summary",
+    "get_player_counts",
+    "get_data_coverage",
+}
 PREVIEW_MAX_CHARS = 4000
 
 
